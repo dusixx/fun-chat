@@ -11,4 +11,6 @@ export type ModalProps = {
   showCancelButton?: boolean;
   onClose?: OnCloseModalHandler;
   parent?: HTMLElement | Element;
+  closeOnEscape?: boolean;
+  closeOnBackdropClick?: boolean;
 };

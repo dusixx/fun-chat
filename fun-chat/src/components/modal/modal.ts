@@ -17,6 +17,8 @@ export class Modal extends Element<HTMLDivElement> {
   public parent: HTMLElement | Element;
   public onClose: OnCloseModalHandler = null;
   public onBeforeConfirm: (() => boolean) | null = null;
+  public closeOnEscape: boolean;
+  public closeOnBackdropClick: boolean;
   private _root: ReturnType<typeof div>;
   private contentRoot: ReturnType<typeof div>;
   private okButton: Button;
@@ -25,8 +27,10 @@ export class Modal extends Element<HTMLDivElement> {
   public constructor({
     content,
     showCancelButton = true,
+    closeOnEscape = true,
     onClose = null,
     parent = body,
+    closeOnBackdropClick = true,
   }: ModalProps) {
     super({ className: styles.backdrop });
 
@@ -38,6 +42,8 @@ export class Modal extends Element<HTMLDivElement> {
     this.cancelButton = cancelButton;
     this.onClose = onClose;
     this.parent = parent;
+    this.closeOnEscape = closeOnEscape;
+    this.closeOnBackdropClick = closeOnBackdropClick;
 
     okButton.toggleClass(styles.okButton);
 
@@ -86,7 +92,7 @@ export class Modal extends Element<HTMLDivElement> {
   }
 
   private handleBackdropClick({ target, currentTarget }: Event): void {
-    if (target === currentTarget) {
+    if (this.closeOnBackdropClick && target === currentTarget) {
       this.close('cancelled');
     }
   }
@@ -112,17 +118,17 @@ export class Modal extends Element<HTMLDivElement> {
   };
 
   private handleDocumentKeydown = (event: KeyboardEvent): void => {
-    if (isKeyPressed(KeyboardEventKey.Escape, event)) {
+    if (this.closeOnEscape && isKeyPressed(KeyboardEventKey.Escape, event)) {
       this.close('cancelled');
     }
   };
 
   private render(flag: boolean): void {
     const { parent } = this;
+
     if (isHTMLElement(parent)) {
       const action = flag ? 'append' : 'removeChild';
       parent[action](this.node);
-
       return;
     }
     const action = flag ? 'append' : 'removeChild';
@@ -139,6 +145,7 @@ export class Modal extends Element<HTMLDivElement> {
 
       return;
     }
+    // remove
     scrollLock.toggle(false);
     document.removeEventListener('keydown', this.handleDocumentKeydown);
     this.toggleClass(styles.active, false);
