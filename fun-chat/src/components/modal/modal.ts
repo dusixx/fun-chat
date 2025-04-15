@@ -125,8 +125,7 @@ export class Modal extends Element<HTMLDivElement> {
 
       return;
     }
-    // TODO: fix removeChildByRef in BaseElement
-    const action = flag ? 'append' : 'removeChildByRef';
+    const action = flag ? 'append' : 'removeChild';
     parent[action](this);
   }
 
