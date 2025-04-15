@@ -57,20 +57,25 @@ export class BaseElement<T extends HTMLElement = HTMLElement> {
     return this.node.classList.toggle(className, force);
   }
 
-  public removeChildByRef(reference: BaseElement): void {
+  public removeChild(reference: BaseElement): void {
     this.children = this.children.filter((item) => item !== reference);
-    reference.remove();
+    reference.node.remove();
+  }
+
+  public destroy(): void {
+    this.children.forEach((child) => {
+      child.destroy();
+    });
+    this.remove();
   }
 
   public remove(): void {
-    this.removeChildren();
     this.node.remove();
   }
 
-  // TODO: removeChildren should remove only children - not descendants
   public removeChildren(): void {
     this.children.forEach((child) => {
-      child.remove();
+      child.node.remove();
     });
     this.children.length = 0;
   }
