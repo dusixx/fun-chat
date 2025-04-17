@@ -1,19 +1,9 @@
-import { JSONParse } from '../../utils/misc.ts';
-
-const POLLING_INTERVAL = 200;
+const POLLING_INTERVAL = 500;
 const NORMAL_CLOSURE_CODE = 1000;
 
 export type SocketStatus = 'connecting' | 'open' | 'closing' | 'closed';
 
-type Handler = (() => void) | null;
-
-type OnMessageHandler = ((data: unknown) => void) | null;
-
 export class Socket {
-  public onOpen: Handler = null;
-  public onClose: Handler = null;
-  public onError: Handler = null;
-  public onMessage: OnMessageHandler = null;
   private socket: WebSocket;
   private url: string;
   private timerId: number = 0;
@@ -57,6 +47,21 @@ export class Socket {
     this.socket.close(NORMAL_CLOSURE_CODE);
   }
 
+  public addListener(
+    type: keyof WebSocketEventMap,
+    listener: Parameters<typeof this.socket.addEventListener>[1],
+    options: Parameters<typeof this.socket.addEventListener>[2] = false
+  ): void {
+    this.socket.addEventListener(type, listener, options);
+  }
+
+  public removeListener(
+    type: keyof WebSocketEventMap,
+    listener: Parameters<typeof this.socket.removeEventListener>[1],
+    options: Parameters<typeof this.socket.removeEventListener>[2] = false
+  ): void {
+    this.socket.removeEventListener(type, listener, options);
+  }
   private stopPolling(): void {
     window.clearInterval(this.timerId);
     this.timerId = 0;
@@ -66,6 +71,8 @@ export class Socket {
   private reopen(): void {
     const { url } = this;
     this.socket = new WebSocket(url);
+    this.stopPolling();
+
     this.timerId = window.setInterval(() => {
       if (this._stopReopening || this.socket.readyState === this.socket.OPEN) {
         this.stopPolling();
@@ -82,34 +89,13 @@ export class Socket {
     }, POLLING_INTERVAL);
   }
 
-  private handleSocketError = (): void => {
-    this.onError?.();
-    if (!this.timerId) {
-      this.reopen();
-    }
-  };
-
-  private handleSocketOpen = (): void => {
-    this.onOpen?.();
-  };
-
-  private handleSocketMessage = ({ data }: MessageEvent): void => {
-    const parsedData = typeof data === 'string' ? JSONParse(data) : null;
-    this.onMessage?.(parsedData);
-  };
-
-  private handleSocketClose = (): void => {
-    this.onClose?.();
-    if (!this.timerId) {
-      this.reopen();
-    }
-  };
-
   private init(): void {
-    const { socket } = this;
-    socket.onerror = this.handleSocketError;
-    socket.onopen = this.handleSocketOpen;
-    socket.onclose = this.handleSocketClose;
-    socket.onmessage = this.handleSocketMessage;
+    // TODO: move to SessionManager?
+    this.addListener('error', () => {
+      this.reopen();
+    });
+    this.addListener('close', () => {
+      this.reopen();
+    });
   }
 }
