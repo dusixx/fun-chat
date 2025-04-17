@@ -31,6 +31,15 @@ export class Router {
     });
   }
 
+  private static updateHistory(
+    pathname: string,
+    replace: boolean = false,
+    state: unknown = null
+  ): void {
+    const action = replace ? HistoryAction.ReplaceState : HistoryAction.PushState;
+    window.history[action](state, '', pathname);
+  }
+
   public subscribe(event: keyof RouterEventMap, handler: RouterEventMap[typeof event]): void {
     const found = this.handlers[event]?.find((item) => handler === item);
     if (!found) {
@@ -74,10 +83,8 @@ export class Router {
 
     const found = this.findRoute(pathname);
     if (found) {
-      const action = replace ? HistoryAction.ReplaceState : HistoryAction.PushState;
-      history[action](null, '', pathname);
+      Router.updateHistory(pathname, replace);
       this.callHandlers('routechange', found);
-
       return;
     }
     const page404 = this.findRoute(Pathname.NotFound);
