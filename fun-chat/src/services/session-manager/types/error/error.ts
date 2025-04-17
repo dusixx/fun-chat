@@ -1,4 +1,4 @@
-import type { RequestType } from '../utils/index.ts';
+import type { RequestType } from '../../utils/index.ts';
 
 export type ErrorResponse = {
   id: string;
