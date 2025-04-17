@@ -1,14 +1,5 @@
 import type { KeyboardEventKey } from '../constants/index.ts';
 
-export const genId = (): string => {
-  return Math.random().toString(24).slice(2);
-};
-
-export const isPositiveInt = (v: number | string): v is number => {
-  const number = typeof v === 'number' ? v : parseFloat(v);
-  return Number.isInteger(number);
-};
-
 export const rndInt = (min: number, max: number): number => {
   return Math.round(min + Math.random() * (max - min));
 };
@@ -48,5 +39,3 @@ export const isKeyPressed = (key: KeyboardEventKey, event: KeyboardEvent): boole
   const { key: k, ctrlKey: ctrl, altKey: alt, shiftKey: shift } = event;
   return k === key.toString() && !ctrl && !alt && !shift;
 };
-
-export const radToDeg = (rad: number): number => rad * (180 / Math.PI);
