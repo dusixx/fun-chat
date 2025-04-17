@@ -12,10 +12,10 @@ export enum RequestType {
   // server
   UserExternalLogin = 'USER_EXTERNAL_LOGIN',
   UserExternalLogout = 'USER_EXTERNAL_LOGOUT',
-  MessageReadFromServer = 'MSG_READED_FROM_SERVER',
-  MessageDeletedFromServer = 'MSG_DELETED_FROM_SERVER',
-  MessageEditedFromServer = 'MSG_EDITED_FROM_SERVER',
-  MessageSentFromServer = 'MSG_SENDED_FROM_SERVER',
   MessageDelivered = 'MSG_DELIVER',
   Error = 'ERROR',
+  // MessageReadFromServer = 'MSG_READED_FROM_SERVER',
+  // MessageDeletedFromServer = 'MSG_DELETED_FROM_SERVER',
+  // MessageEditedFromServer = 'MSG_EDITED_FROM_SERVER',
+  // MessageSentFromServer = 'MSG_SENDED_FROM_SERVER',
 }

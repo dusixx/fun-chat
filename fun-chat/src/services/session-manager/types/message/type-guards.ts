@@ -14,14 +14,14 @@ import type {
 
 const isUserMessageStatus = (v: unknown): v is UserMessageStatus => {
   return (
-    hasOwnKeys(v, 'isDelivered', 'isReded', 'isEdited') &&
+    hasOwnKeys<keyof UserMessageStatus>(v, 'isDelivered', 'isReaded', 'isEdited') &&
     Object.values(v).every((value) => typeof value === 'boolean')
   );
 };
 
 const isUserMessageInfo = (v: unknown): v is UserMessageInfo => {
   return (
-    hasOwnKeys(v, 'from', 'datetime', 'status') &&
+    hasOwnKeys<keyof UserMessageInfo>(v, 'from', 'datetime', 'status') &&
     isUserMessageStatus(v.status) &&
     typeof v.from === 'string' &&
     typeof v.datetime === 'number'

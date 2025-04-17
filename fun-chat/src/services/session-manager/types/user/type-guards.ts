@@ -9,7 +9,7 @@ import type {
 
 const isUserData = (v: unknown): v is UserData => {
   return (
-    hasOwnKeys(v, 'login', 'isLogined') &&
+    hasOwnKeys<keyof UserData>(v, 'login', 'isLogined') &&
     typeof v.login === 'string' &&
     typeof v.isLogined === 'boolean'
   );

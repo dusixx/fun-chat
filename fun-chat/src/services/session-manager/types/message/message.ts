@@ -18,7 +18,7 @@ export type UserMessageInfo = UserMessage & {
   status: UserMessageStatus;
 };
 
-export type SendMessageRequest = {
+export type MessageSendRequest = {
   id: string;
   type: RequestType.MessageSend;
   payload: {
@@ -27,7 +27,7 @@ export type SendMessageRequest = {
 };
 
 export type MessageSendResponse = {
-  id: string;
+  id: string | null;
   type: RequestType.MessageSend;
   payload: {
     message: UserMessageInfo;
@@ -83,12 +83,10 @@ export type MessageEditRequest = MessageActionRequest & {
   type: RequestType.MessageEdit;
 };
 
-export type MessageActionResponseStatus =
-  | Exclude<keyof UserMessageStatus, 'isDelivered'>
-  | 'isDeleted';
+export type MessageActionResponseStatus = keyof UserMessageStatus | 'isDeleted';
 
 export type MessageActionResponse<K extends MessageActionResponseStatus> = {
-  id: string;
+  id: string | null;
   type: unknown;
   payload: {
     message: {
@@ -102,13 +100,25 @@ export type MessageActionResponse<K extends MessageActionResponseStatus> = {
 };
 
 export type MessageReadResponse = MessageActionResponse<'isReaded'> & {
+  id: string;
   type: RequestType.MessageRead;
 };
 
 export type MessageDeleteResponse = MessageActionResponse<'isDeleted'> & {
+  id: string;
   type: RequestType.MessageRead;
 };
 
 export type MessageEditResponse = MessageActionResponse<'isEdited'> & {
+  id: string;
   type: RequestType.MessageEdit;
+};
+
+//
+// server
+//
+
+export type MessageDeliveredResponse = MessageActionResponse<'isDelivered'> & {
+  id: null;
+  type: RequestType.MessageDelivered;
 };

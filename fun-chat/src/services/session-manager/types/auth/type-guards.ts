@@ -1,6 +1,12 @@
 import { hasOwnKeys } from '../../../../utils/type-guards.ts';
 import { RequestType } from '../../utils/index.ts';
-import type { AuthResponse, LoginResponse, LogoutResponse } from './response.ts';
+import type {
+  AuthResponse,
+  ExternalLoginResponse,
+  ExternalLogoutResponse,
+  LoginResponse,
+  LogoutResponse,
+} from './auth.ts';
 
 const isAuthResponse = (data: unknown): data is AuthResponse => {
   return (
@@ -12,9 +18,17 @@ const isAuthResponse = (data: unknown): data is AuthResponse => {
 };
 
 export const isLoginResponse = (data: unknown): data is LoginResponse => {
-  return isAuthResponse(data) && data.type === RequestType.UserLogin;
+  return isAuthResponse(data) && data.type === RequestType.UserLogin && data.id !== null;
 };
 
 export const isLogoutResponse = (data: unknown): data is LogoutResponse => {
-  return isAuthResponse(data) && data.type === RequestType.UserLogout;
+  return isAuthResponse(data) && data.type === RequestType.UserLogout && data.id !== null;
+};
+
+export const isExternalLoginResponse = (data: unknown): data is ExternalLoginResponse => {
+  return isAuthResponse(data) && data.type === RequestType.UserExternalLogin && data.id === null;
+};
+
+export const isExternalLogoutResponse = (data: unknown): data is ExternalLogoutResponse => {
+  return isAuthResponse(data) && data.type === RequestType.UserExternalLogout && data.id === null;
 };

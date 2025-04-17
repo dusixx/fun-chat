@@ -1,5 +1,7 @@
+import { JSONParse } from '../../utils/misc.ts';
+import { hasOwnKeys, isStringMessageEvent } from '../../utils/type-guards.ts';
 import { Socket } from '../socket/socket.ts';
-import type { LoginRequest, LogoutRequest } from './types/auth/request.ts';
+import type { LoginRequest, LogoutRequest } from './types/auth/auth.ts';
 import { isLoginResponse, isLogoutResponse } from './types/auth/type-guards.ts';
 import { isErrorResponse } from './types/error/type-guards.ts';
 import type {
@@ -7,8 +9,8 @@ import type {
   MessageDeleteRequest,
   MessageEditRequest,
   MessageReadRequest,
+  MessageSendRequest,
   MessagesHistoryRequest,
-  SendMessageRequest,
   UserMessage,
   UserMessageInfo,
 } from './types/message/message.ts';
@@ -26,13 +28,15 @@ import type {
 } from './types/user/user.ts';
 import { RequestType } from './utils/index.ts';
 
-const BASE_PORT = 4000;
+const BASE_PORT = '4000';
 const BASE_HOST = 'localhost';
-const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT.toString()}`;
-
-// const WS_URL = 'wss://mik-aleinik.by/chat';
+const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT}`;
 
 const ERR_UNKNOWN_DATA_FORMAT = 'unknown data format';
+
+const doesRequestMatchResposne = (request: unknown, response: unknown): boolean => {
+  return hasOwnKeys(response, 'id') && hasOwnKeys(request, 'id') && response.id === request.id;
+};
 
 // singleton
 export class SessionManager {
@@ -41,14 +45,16 @@ export class SessionManager {
   private _login: string | null = null;
   private _password: string | null = null;
 
-  private constructor() {}
+  private constructor() {
+    this.init();
+  }
 
   public static getInstance(): SessionManager {
     return this.instance;
   }
 
   public async login(login: string, password: string): Promise<boolean> {
-    const data: LoginRequest = {
+    const request: LoginRequest = {
       id: crypto.randomUUID(),
       type: RequestType.UserLogin,
       payload: {
@@ -58,11 +64,11 @@ export class SessionManager {
         },
       },
     };
-    return this.send(data)
+    return this.sendRequest(request)
       .then((response) => {
         if (isLoginResponse(response)) {
-          this._login = null;
-          this._password = null;
+          this._login = login;
+          this._password = password;
 
           return response.payload.user.isLogined;
         }
@@ -75,7 +81,7 @@ export class SessionManager {
   }
 
   public async logout(): Promise<boolean> {
-    const data: LogoutRequest = {
+    const rquest: LogoutRequest = {
       id: crypto.randomUUID(),
       type: RequestType.UserLogout,
       payload: {
@@ -85,7 +91,7 @@ export class SessionManager {
         },
       },
     };
-    return this.send(data)
+    return this.sendRequest(rquest)
       .then((response) => {
         if (isLogoutResponse(response)) {
           this._login = null;
@@ -102,12 +108,14 @@ export class SessionManager {
   }
 
   public async sendMessage(message: UserMessage): Promise<UserMessageInfo | null> {
-    const data: SendMessageRequest = {
+    const request: MessageSendRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageSend,
-      payload: { message },
+      payload: {
+        message,
+      },
     };
-    return this.send(data)
+    return this.sendRequest(request)
       .then((response) => {
         if (isMessageSendResponse(response)) {
           return response.payload.message;
@@ -121,7 +129,7 @@ export class SessionManager {
   }
 
   public async getMessagesHistory(from: string): Promise<UserMessageInfo[] | null> {
-    const data: MessagesHistoryRequest = {
+    const request: MessagesHistoryRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageFromUser,
       payload: {
@@ -130,7 +138,7 @@ export class SessionManager {
         },
       },
     };
-    return this.send(data)
+    return this.sendRequest(request)
       .then((response) => {
         if (isMessagesHistoryResponse(response)) {
           return response.payload.messages;
@@ -152,7 +160,7 @@ export class SessionManager {
   }
 
   public async markMessageAsRead(messageId: string): Promise<boolean> {
-    const data: MessageReadRequest = {
+    const request: MessageReadRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageRead,
       payload: {
@@ -161,11 +169,11 @@ export class SessionManager {
         },
       },
     };
-    return this.sendMessageAction(data, 'isReaded');
+    return this.sendMessageActionRequest(request, 'isReaded');
   }
 
   public async deleteMessage(messageId: string): Promise<boolean> {
-    const data: MessageDeleteRequest = {
+    const request: MessageDeleteRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageDelete,
       payload: {
@@ -174,11 +182,11 @@ export class SessionManager {
         },
       },
     };
-    return this.sendMessageAction(data, 'isDeleted');
+    return this.sendMessageActionRequest(request, 'isDeleted');
   }
 
-  public async editMessage(messageId: string, text: string): Promise<boolean> {
-    const data: MessageEditRequest = {
+  public async updateMessage(messageId: string, text: string): Promise<boolean> {
+    const request: MessageEditRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageEdit,
       payload: {
@@ -188,33 +196,33 @@ export class SessionManager {
         },
       },
     };
-    return this.sendMessageAction(data, 'isEdited');
+    return this.sendMessageActionRequest(request, 'isEdited');
   }
 
-  private async sendMessageAction(
-    data: unknown,
-    responseStatus: MessageActionResponseStatus
+  private async sendMessageActionRequest(
+    request: unknown,
+    status: MessageActionResponseStatus
   ): Promise<boolean> {
-    return this.send(data)
+    return this.sendRequest(request)
       .then((response) => {
-        if (isMessageActionResponse(response, responseStatus)) {
-          return response.payload.message.status[responseStatus];
+        if (isMessageActionResponse(response, status) && response.id !== null) {
+          return response.payload.message.status[status];
         }
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug(`sendMessageAction(${responseStatus}):`, error);
+        console.debug(`sendMessageAction(${status}):`, error);
         return false;
       });
   }
 
   private async getUsers(status: UserStatus): Promise<UserData[] | null> {
-    const data: ActiveUsersRequest | InactiveUsersRequest = {
+    const request: ActiveUsersRequest | InactiveUsersRequest = {
       id: crypto.randomUUID(),
       type: status === 'active' ? RequestType.UserActive : RequestType.UserInactive,
       payload: null,
     };
-    return this.send(data)
+    return this.sendRequest(request)
       .then((response) => {
         if (isUsersResponse(response)) {
           return response.payload.users;
@@ -236,29 +244,56 @@ export class SessionManager {
     }
     // wait for connecting -> open
     return await new Promise((resolve) => {
-      this.socket.onOpen = (): void => {
-        resolve(true);
-      };
+      this.socket.addListener(
+        'open',
+        () => {
+          resolve(true);
+        },
+        { once: true }
+      );
     });
   }
 
-  private async send(data: unknown): Promise<unknown> {
+  private async sendRequest(request: unknown): Promise<unknown> {
     const { socket } = this;
 
     const isOpenned = await this.waitSocketOpen();
     if (!isOpenned) {
       return;
     }
-    socket.send(JSON.stringify(data));
+    socket.send(JSON.stringify(request));
 
     return new Promise((resolve, reject) => {
-      socket.onMessage = (response): void => {
-        if (isErrorResponse(response)) {
-          reject(new Error(response.payload.error));
+      const handleResponse = (event: Event): void => {
+        if (!isStringMessageEvent(event)) {
           return;
         }
-        resolve(response);
+        const response = JSONParse(event.data);
+
+        if (isErrorResponse(response)) {
+          reject(new Error(response.payload.error));
+        } else if (doesRequestMatchResposne(request, response)) {
+          resolve(response);
+        } else {
+          return;
+        }
+        socket.removeListener('message', handleResponse);
       };
+
+      socket.addListener('message', handleResponse);
+    });
+  }
+
+  private init(): void {
+    const { socket } = this;
+    socket.addListener('message', (event: Event) => {
+      console.debug('socket message:', event);
+    });
+    socket.addListener('error', (event: Event) => {
+      console.debug('socket error:', event);
+    });
+    socket.addListener('close', (event: Event) => {
+      console.debug('socket close:', event);
     });
   }
 }
