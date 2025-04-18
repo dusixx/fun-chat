@@ -1,0 +1,76 @@
+$padding: 10px;
+$input-height: 40px;
+
+.wrapper {
+  @extend %wrapper;
+}
+
+.inner-wrapper {
+  display: flex;
+  gap: $padding;
+
+  height: 50vh;
+  padding: $padding;
+  border-radius: var(--border-radius);
+
+  background-color: white;
+}
+
+.left-side {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  width: 40%;
+}
+
+.right-side {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  width: 60%;
+}
+
+.filter-input-wrapper,
+.message-input-wrapper {
+  display: flex;
+  height: $input-height;
+}
+
+.filter-input,
+.message-input {
+  @extend %text-input;
+
+  width: 100%;
+  border: unset;
+}
+
+.message-input {
+  resize: none;
+  display: flex;
+}
+
+.clear-filter {
+  @extend %btn-primary;
+}
+
+.send-message {
+  @extend %btn-primary;
+}
+
+.users-list,
+.messages-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  border-radius: var(--border-radius);
+
+  color: var(--color-text);
+
+  background-color: var(--color-bg-sec-60);
+}
+
+.header {
+  display: flex;
+  height: $input-height;
+}
