@@ -1,0 +1,26 @@
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  justify-content: center;
+}
+
+.form-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+
+  width: 300px;
+  padding: 40px;
+  border-radius: var(--border-radius);
+
+  background-color: white;
+}
+
+.input {
+  @extend %text-input;
+}
+
+.login-button {
+  @extend %btn-primary;
+}

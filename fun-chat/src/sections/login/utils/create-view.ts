@@ -1,0 +1,44 @@
+import { Button } from '../../../components/base/button.ts';
+import { div, input } from '../../../components/base/tags.ts';
+
+import styles from '../login-section.module.scss';
+import { LOGIN_PATTERN, PASSWORD_PATTERN } from './validation.ts';
+
+const LOGIN_PLACEHOLDER = 'login';
+const PASSWORD_PLACEHOLDER = 'password';
+const PASSWORD_TYPE = 'password';
+const LOGIN_BTN_TEXT = 'login';
+
+export const createView = (): {
+  wrapper: ReturnType<typeof div>;
+  loginInput: ReturnType<typeof input>;
+  passwordInput: ReturnType<typeof input>;
+  loginButton: Button;
+} => {
+  const formWrapper = div({ className: styles.formWrapper });
+  const wrapper = div({ className: styles.wrapper }, formWrapper);
+
+  const loginInput = input({
+    className: styles.input,
+    pattern: LOGIN_PATTERN,
+    placeholder: LOGIN_PLACEHOLDER,
+    required: true,
+  });
+  const passwordInput = input({
+    className: styles.input,
+    type: PASSWORD_TYPE,
+    pattern: PASSWORD_PATTERN,
+    placeholder: PASSWORD_PLACEHOLDER,
+    required: true,
+  });
+  const loginButton = new Button({ className: styles.loginButton, text: LOGIN_BTN_TEXT });
+
+  formWrapper.append(loginInput, passwordInput, loginButton);
+
+  return {
+    loginInput,
+    passwordInput,
+    loginButton,
+    wrapper,
+  };
+};
