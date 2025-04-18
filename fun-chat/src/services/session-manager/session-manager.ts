@@ -38,15 +38,26 @@ const doesRequestMatchResposne = (request: unknown, response: unknown): boolean 
   return hasOwnKeys(response, 'id') && hasOwnKeys(request, 'id') && response.id === request.id;
 };
 
+type UserCredentials = {
+  login: string | null;
+  password: string | null;
+};
+
 // singleton
 export class SessionManager {
   private static instance: SessionManager = new SessionManager();
   private socket: Socket = new Socket(BASE_URL);
-  private _login: string | null = null;
-  private _password: string | null = null;
+  private currentUser: UserCredentials = {
+    login: null,
+    password: null,
+  };
 
   private constructor() {
     this.init();
+  }
+
+  public get isLoggedIn(): boolean {
+    return this.currentUser.login !== null;
   }
 
   public static getInstance(): SessionManager {
@@ -67,43 +78,48 @@ export class SessionManager {
     return this.sendRequest(request)
       .then((response) => {
         if (isLoginResponse(response)) {
-          this._login = login;
-          this._password = password;
-
+          this.currentUser = {
+            login,
+            password,
+          };
           return response.payload.user.isLogined;
         }
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug('login:', error);
-        return false;
+        throw error;
+        // console.debug('login:', error);
+        // return false;
       });
   }
 
   public async logout(): Promise<boolean> {
+    const { login, password } = this.currentUser;
     const rquest: LogoutRequest = {
       id: crypto.randomUUID(),
       type: RequestType.UserLogout,
       payload: {
         user: {
-          login: this._login ?? '',
-          password: this._password ?? '',
+          login: login ?? '',
+          password: password ?? '',
         },
       },
     };
     return this.sendRequest(rquest)
       .then((response) => {
         if (isLogoutResponse(response)) {
-          this._login = null;
-          this._password = null;
-
+          this.currentUser = {
+            login: null,
+            password: null,
+          };
           return !response.payload.user.isLogined;
         }
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug('logout:', error);
-        return false;
+        throw error;
+        // console.debug('logout:', error);
+        // return false;
       });
   }
 
@@ -123,8 +139,9 @@ export class SessionManager {
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug(`sendMessage:`, error);
-        return null;
+        throw error;
+        // console.debug(`sendMessage:`, error);
+        // return null;
       });
   }
 
@@ -146,8 +163,9 @@ export class SessionManager {
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug(`getMessagesHistory:`, error);
-        return null;
+        throw error;
+        // console.debug(`getMessagesHistory:`, error);
+        // return null;
       });
   }
 
@@ -211,8 +229,9 @@ export class SessionManager {
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug(`sendMessageAction(${status}):`, error);
-        return false;
+        throw error;
+        // console.debug(`sendMessageAction(${status}):`, error);
+        // return false;
       });
   }
 
@@ -230,8 +249,9 @@ export class SessionManager {
         throw new Error(ERR_UNKNOWN_DATA_FORMAT);
       })
       .catch((error: unknown) => {
-        console.debug(`getUsers(${status}):`, error);
-        return null;
+        throw error;
+        // console.debug(`getUsers(${status}):`, error);
+        // return null;
       });
   }
 
@@ -279,7 +299,6 @@ export class SessionManager {
         }
         socket.removeListener('message', handleResponse);
       };
-
       socket.addListener('message', handleResponse);
     });
   }
