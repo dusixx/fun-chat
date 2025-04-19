@@ -4,9 +4,9 @@ export const rndInt = (min: number, max: number): number => {
   return Math.round(min + Math.random() * (max - min));
 };
 
-export function JSONParse(data: string): unknown {
+export function JSONParse(data: string | null): unknown {
   try {
-    return JSON.parse(data);
+    return JSON.parse(data ?? '');
   } catch {
     return;
   }

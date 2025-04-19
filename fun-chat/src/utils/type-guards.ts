@@ -40,3 +40,7 @@ export const hasOwnKey = <K extends string>(
 ): v is object & { [key in K]: unknown } => {
   return isObject(v) && Object.prototype.hasOwnProperty.call(v, key);
 };
+
+export const isStringMessageEvent = (v: unknown): v is MessageEvent<string> => {
+  return v instanceof MessageEvent && typeof v.data === 'string';
+};
