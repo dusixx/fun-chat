@@ -1,0 +1,17 @@
+.list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 8px;
+  border-radius: var(--border-radius);
+
+  color: var(--color-text);
+
+  background-color: var(--color-bg-sec-60);
+}
+
+.list-item {
+  display: flex;
+}
