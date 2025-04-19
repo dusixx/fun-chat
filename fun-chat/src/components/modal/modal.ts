@@ -5,7 +5,13 @@ import { scrollLock } from './utils/scroll-lock.js';
 
 import { KeyboardEventKey, Visibility } from '../../constants/index.js';
 import { isKeyPressed } from '../../utils/misc.js';
-import type { ModalContent, ModalProps, ModalResult, OnCloseModalHandler } from './types.js';
+import type {
+  ButtonsVisibility,
+  ModalContent,
+  ModalProps,
+  ModalResult,
+  OnCloseModalHandler,
+} from './types.js';
 import { createView } from './utils/create-view.js';
 
 import { isHTMLButtonElement, isHTMLElement } from '../../utils/type-guards.js';
@@ -21,25 +27,27 @@ export class Modal extends Element<HTMLDivElement> {
   public closeOnBackdropClick: boolean;
   private _root: ReturnType<typeof div>;
   private contentRoot: ReturnType<typeof div>;
+  private buttonsWrapper: ReturnType<typeof div>;
   private okButton: Button;
   private cancelButton: Button;
 
   public constructor({
     content,
-    showCancelButton = true,
     closeOnEscape = true,
     onClose = null,
+    buttonsVisibility = 'both',
     parent = body,
     closeOnBackdropClick = true,
   }: ModalProps) {
     super({ className: styles.backdrop });
 
-    const { contentContainer, okButton, cancelButton, modalRoot } = createView();
+    const { contentWrapper, buttonsWrapper, okButton, cancelButton, modalRoot } = createView();
 
     this._root = modalRoot;
-    this.contentRoot = contentContainer;
+    this.contentRoot = contentWrapper;
     this.okButton = okButton;
     this.cancelButton = cancelButton;
+    this.buttonsWrapper = buttonsWrapper;
     this.onClose = onClose;
     this.parent = parent;
     this.closeOnEscape = closeOnEscape;
@@ -50,7 +58,7 @@ export class Modal extends Element<HTMLDivElement> {
     if (content) {
       this.setContent(content);
     }
-    this.showCancelButton(showCancelButton);
+    this.showButtons(buttonsVisibility);
     this.append(modalRoot);
     this._init();
   }
@@ -63,9 +71,32 @@ export class Modal extends Element<HTMLDivElement> {
     this.toggle(true);
   }
 
+  // TODO: проверять - если не открыто - выходить
   public close(result: ModalResult): void {
     this.toggle(false);
     this.onClose?.(result);
+  }
+
+  public showButtons(status: ButtonsVisibility): void {
+    switch (status) {
+      case 'cancel':
+        this.buttonsWrapper.node.style.display = '';
+        this.cancelButton.node.style.display = '';
+        this.okButton.node.style.display = Visibility.None;
+        break;
+      case 'ok':
+        this.buttonsWrapper.node.style.display = '';
+        this.okButton.node.style.display = '';
+        this.cancelButton.node.style.display = Visibility.None;
+        break;
+      case 'both':
+        this.buttonsWrapper.node.style.display = '';
+        this.okButton.node.style.display = '';
+        this.cancelButton.node.style.display = '';
+        break;
+      case 'none':
+        this.buttonsWrapper.node.style.display = Visibility.None;
+    }
   }
 
   public setContent(content: ModalContent): void {
@@ -77,10 +108,6 @@ export class Modal extends Element<HTMLDivElement> {
     } else {
       this.contentRoot.append(content);
     }
-  }
-
-  private showCancelButton(flag: boolean): void {
-    this.cancelButton.node.style.display = flag ? '' : Visibility.None;
   }
 
   // "_init" to prevent collisions with descendants implementing "init"

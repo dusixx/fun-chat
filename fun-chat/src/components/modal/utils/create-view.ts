@@ -9,16 +9,17 @@ export enum ButtonText {
 }
 
 export const createView = (): {
-  contentContainer: ReturnType<typeof div>;
+  buttonsWrapper: ReturnType<typeof div>;
+  contentWrapper: ReturnType<typeof div>;
   modalRoot: ReturnType<typeof div>;
   okButton: Button;
   cancelButton: Button;
 } => {
-  const contentContainer = div({ className: styles.content });
+  const contentWrapper = div({ className: styles.content });
   const okButton = new Button({ className: styles.btn, text: ButtonText.OK });
   const cancelButton = new Button({ className: styles.btn, text: ButtonText.Cancel });
-  const buttonsContainer = div({ className: styles.buttons }, cancelButton, okButton);
-  const modalRoot = div({ className: styles.modal }, contentContainer, buttonsContainer);
+  const buttonsWrapper = div({ className: styles.buttons }, cancelButton, okButton);
+  const modalRoot = div({ className: styles.modal }, contentWrapper, buttonsWrapper);
 
-  return { contentContainer, okButton, cancelButton, modalRoot };
+  return { contentWrapper, buttonsWrapper, okButton, cancelButton, modalRoot };
 };
