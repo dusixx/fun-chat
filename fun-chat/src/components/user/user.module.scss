@@ -1,0 +1,67 @@
+.user-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.avatar-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  aspect-ratio: 1;
+  width: 32px;
+  border-radius: 100%;
+
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.activity-indicator {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+
+  aspect-ratio: 1;
+  width: 8px;
+  border-radius: 50%;
+
+  background-color: rgb(51 177 5);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 50%);
+}
+
+.login {
+  display: flex;
+  font-size: 14px;
+}
+
+.avatar-login {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.unread-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 2px 8px;
+  border-radius: 20px;
+
+  font-size: 10px;
+  color: white;
+
+  background-color: rgb(97 97 97);
+}
+
+.unread-counter:empty {
+  display: none;
+}
