@@ -100,17 +100,14 @@ export type MessageActionResponse<K extends MessageActionResponseStatus> = {
 };
 
 export type MessageReadResponse = MessageActionResponse<'isReaded'> & {
-  id: string;
   type: RequestType.MessageRead;
 };
 
 export type MessageDeleteResponse = MessageActionResponse<'isDeleted'> & {
-  id: string;
   type: RequestType.MessageRead;
 };
 
 export type MessageEditResponse = MessageActionResponse<'isEdited'> & {
-  id: string;
   type: RequestType.MessageEdit;
 };
 
@@ -119,6 +116,5 @@ export type MessageEditResponse = MessageActionResponse<'isEdited'> & {
 //
 
 export type MessageDeliveredResponse = MessageActionResponse<'isDelivered'> & {
-  id: null;
   type: RequestType.MessageDelivered;
 };

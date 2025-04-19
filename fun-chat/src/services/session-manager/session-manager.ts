@@ -1,5 +1,5 @@
 import { JSONParse } from '../../utils/misc.ts';
-import { hasOwnKeys, isStringMessageEvent } from '../../utils/type-guards.ts';
+import { isStringMessageEvent } from '../../utils/type-guards.ts';
 import { Socket } from '../socket/socket.ts';
 import type { LoginRequest, LogoutRequest } from './types/auth/auth.ts';
 import { isLoginResponse, isLogoutResponse } from './types/auth/type-guards.ts';
@@ -26,7 +26,13 @@ import type {
   UserData,
   UserStatus,
 } from './types/user/user.ts';
-import { RequestType } from './utils/index.ts';
+import type { UserCredentials } from './utils/index.ts';
+import {
+  doesRequestMatchResposne,
+  getCurrentUserFromStorage,
+  RequestType,
+  setCurrentUserToStorage,
+} from './utils/index.ts';
 
 const BASE_PORT = '4000';
 const BASE_HOST = 'localhost';
@@ -34,30 +40,35 @@ const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT}`;
 
 const ERR_UNKNOWN_DATA_FORMAT = 'unknown data format';
 
-const doesRequestMatchResposne = (request: unknown, response: unknown): boolean => {
-  return hasOwnKeys(response, 'id') && hasOwnKeys(request, 'id') && response.id === request.id;
-};
-
-type UserCredentials = {
-  login: string | null;
-  password: string | null;
-};
-
 // singleton
 export class SessionManager {
   private static instance: SessionManager = new SessionManager();
+
+  public onSocketClose: EventListener | null = null;
+  public onSocketOpen: EventListener | null = null;
+  public onSocketError: EventListener | null = null;
+  public onSocketMessage: ((data: unknown) => void) | null = null;
+
   private socket: Socket = new Socket(BASE_URL);
-  private currentUser: UserCredentials = {
-    login: null,
-    password: null,
+  private _currentUser: UserCredentials = {
+    login: '',
+    password: '',
   };
 
   private constructor() {
+    this._currentUser = getCurrentUserFromStorage();
+    if (this.currentUser.login) {
+      void this.login(this.currentUser.login, this.currentUser.password);
+    }
     this.init();
   }
 
-  public get isLoggedIn(): boolean {
-    return this.currentUser.login !== null;
+  public get isLogined(): boolean {
+    return Boolean(this.currentUser.login);
+  }
+
+  public get currentUser(): Readonly<UserCredentials> {
+    return this._currentUser;
   }
 
   public static getInstance(): SessionManager {
@@ -78,7 +89,7 @@ export class SessionManager {
     return this.sendRequest(request)
       .then((response) => {
         if (isLoginResponse(response)) {
-          this.currentUser = {
+          this._currentUser = {
             login,
             password,
           };
@@ -88,8 +99,6 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug('login:', error);
-        // return false;
       });
   }
 
@@ -100,17 +109,17 @@ export class SessionManager {
       type: RequestType.UserLogout,
       payload: {
         user: {
-          login: login ?? '',
-          password: password ?? '',
+          login,
+          password,
         },
       },
     };
     return this.sendRequest(rquest)
       .then((response) => {
         if (isLogoutResponse(response)) {
-          this.currentUser = {
-            login: null,
-            password: null,
+          this._currentUser = {
+            login: '',
+            password: '',
           };
           return !response.payload.user.isLogined;
         }
@@ -118,12 +127,10 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug('logout:', error);
-        // return false;
       });
   }
 
-  public async sendMessage(message: UserMessage): Promise<UserMessageInfo | null> {
+  public async sendMessage(message: UserMessage): Promise<UserMessageInfo> {
     const request: MessageSendRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageSend,
@@ -140,12 +147,10 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug(`sendMessage:`, error);
-        // return null;
       });
   }
 
-  public async getMessagesHistory(from: string): Promise<UserMessageInfo[] | null> {
+  public async getMessagesHistory(from: string): Promise<UserMessageInfo[]> {
     const request: MessagesHistoryRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageFromUser,
@@ -164,16 +169,14 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug(`getMessagesHistory:`, error);
-        // return null;
       });
   }
 
-  public async getActiveUsers(): ReturnType<typeof this.getUsers> {
+  public async getActiveUsers(): Promise<UserData[]> {
     return this.getUsers('active');
   }
 
-  public async getInactiveUsers(): ReturnType<typeof this.getUsers> {
+  public async getInactiveUsers(): Promise<UserData[]> {
     return this.getUsers('inactive');
   }
 
@@ -230,12 +233,10 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug(`sendMessageAction(${status}):`, error);
-        // return false;
       });
   }
 
-  private async getUsers(status: UserStatus): Promise<UserData[] | null> {
+  private async getUsers(status: UserStatus): Promise<UserData[]> {
     const request: ActiveUsersRequest | InactiveUsersRequest = {
       id: crypto.randomUUID(),
       type: status === 'active' ? RequestType.UserActive : RequestType.UserInactive,
@@ -250,8 +251,6 @@ export class SessionManager {
       })
       .catch((error: unknown) => {
         throw error;
-        // console.debug(`getUsers(${status}):`, error);
-        // return null;
       });
   }
 
@@ -303,16 +302,44 @@ export class SessionManager {
     });
   }
 
+  private addBeforeUnloadHandler(): void {
+    window.addEventListener('beforeunload', () => {
+      setCurrentUserToStorage(this.currentUser);
+    });
+  }
+
+  private addSocketMessageHandler(): void {
+    this.socket.addListener('message', (event: Event) => {
+      if (!isStringMessageEvent(event)) {
+        return;
+      }
+      this.onSocketMessage?.(JSONParse(event.data));
+    });
+  }
+
+  private addSocketErrorHandler(): void {
+    this.socket.addListener('error', (event: Event) => {
+      this.onSocketError?.(event);
+    });
+  }
+
+  private addSocketCloseHandler(): void {
+    this.socket.addListener('close', (event: Event) => {
+      this.onSocketClose?.(event);
+    });
+  }
+
+  private addSocketOpenHandler(): void {
+    this.socket.addListener('open', (event: Event) => {
+      this.onSocketOpen?.(event);
+    });
+  }
+
   private init(): void {
-    const { socket } = this;
-    socket.addListener('message', (event: Event) => {
-      console.debug('socket message:', event);
-    });
-    socket.addListener('error', (event: Event) => {
-      console.debug('socket error:', event);
-    });
-    socket.addListener('close', (event: Event) => {
-      console.debug('socket close:', event);
-    });
+    this.addBeforeUnloadHandler();
+    this.addSocketCloseHandler();
+    this.addSocketErrorHandler();
+    this.addSocketMessageHandler();
+    this.addSocketOpenHandler();
   }
 }
