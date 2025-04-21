@@ -1,4 +1,5 @@
 import { Element } from '../../components/base/element.ts';
+import { div } from '../../components/base/tags.ts';
 import type { Modal } from '../../components/modal/modal.ts';
 
 import { EventType } from '../../constants/index.ts';
@@ -8,11 +9,14 @@ import type { Route } from './routes.ts';
 import { Pathname, routes } from './routes.ts';
 import { createStatusModal } from './utils/status-modal.ts';
 
+import styles from './main.module.scss';
+
 export class MainSection extends Element {
-  private router: Router;
+  public router: Router;
   private sessionManager: SessionManager = SessionManager.getInstance();
   private currentPathname = Pathname.Root.toString();
   private statusModal: Modal;
+  private wrapper: ReturnType<typeof div>;
 
   constructor() {
     super({ tag: 'main' });
@@ -20,13 +24,16 @@ export class MainSection extends Element {
     this.router = new Router(routes);
     this.router.subscribe('routechange', this.handleRouteChange);
 
+    this.wrapper = div({ className: styles.wrapper });
+    this.append(this.wrapper);
+
     this.statusModal = createStatusModal(this);
     this.init();
   }
 
   public setContent(content: Element): void {
-    this.removeChildren();
-    this.append(content);
+    this.wrapper.removeChildren();
+    this.wrapper.append(content);
   }
 
   private handleRootRoute(): void {
@@ -65,19 +72,27 @@ export class MainSection extends Element {
   };
 
   private addSocketCloseHandler(): void {
-    this.sessionManager.onSocketClose = (): void => {
+    this.sessionManager.addEventListener(EventType.SocketClose, () => {
       this.statusModal.open();
-    };
+    });
+  }
+
+  private addSocketErrorHandler(): void {
+    this.sessionManager.addEventListener(EventType.SocketError, () => {
+      this.statusModal.open();
+    });
   }
 
   private addSocketOpenHandler(): void {
-    this.sessionManager.onSocketOpen = (): void => {
+    this.sessionManager.addEventListener(EventType.SocketOpen, () => {
       // TODO: не закрывает при переключении с другой вкладки
       this.statusModal.close('confirmed');
-    };
+      this.router.navigate(Pathname.Root);
+    });
   }
 
   private init(): void {
+    this.addSocketErrorHandler();
     this.addSocketCloseHandler();
     this.addSocketOpenHandler();
 
