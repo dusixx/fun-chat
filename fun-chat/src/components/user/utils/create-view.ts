@@ -1,4 +1,4 @@
-import { div, span } from '../../base/tags.ts';
+import { div, paragraph, span } from '../../base/tags.ts';
 
 import styles from '../user.module.scss';
 
@@ -17,7 +17,7 @@ export const createView = (): UserView => {
 
   avatarWrapper.append(avatar, activityIndicator);
 
-  const userLogin = span({ className: styles.login });
+  const userLogin = paragraph({ className: styles.login });
 
   const avatarLoginWrapper = div({ className: styles.avatarLogin });
   avatarLoginWrapper.append(avatarWrapper, userLogin);
