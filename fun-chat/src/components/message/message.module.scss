@@ -1,0 +1,124 @@
+.message-wrapper {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--border-radius);
+
+  background-color: white;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 2px;
+
+  font-size: 8px;
+}
+
+.from {
+  overflow: hidden;
+
+  font-weight: bolder;
+  color: var(--color-btn-bg-sec);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text {
+  margin: 0;
+  padding: 4px;
+  border-radius: 4px;
+
+  word-wrap: break-word;
+  white-space: pre-wrap;
+
+  background-color: rgb(228 228 228 / 25%);
+}
+
+.edited-status {
+  display: flex;
+}
+
+.time {
+  display: flex;
+}
+
+.status {
+  visibility: hidden;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  padding: 0 2px;
+
+  font-size: 8px;
+}
+
+.delete-btn,
+.edit-btn {
+  @extend %btn-primary;
+
+  display: none;
+  padding: 5px;
+  color: rgb(189 189 189);
+  background-color: transparent;
+
+  @include main-transition('color');
+
+  &:hover,
+  :focus-visible {
+    color: gray;
+  }
+
+  svg {
+    aspect-ratio: 1;
+    width: 8px;
+    fill: currentcolor;
+  }
+}
+
+.buttons-wrapper {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.own {
+  margin-left: auto;
+  background-color: rgb(66 184 8 / 10%);
+
+  .status {
+    visibility: visible;
+  }
+
+  .text {
+    background-color: rgb(255 255 255 / 25%);
+  }
+
+  .footer {
+    flex-direction: row-reverse;
+  }
+
+  .delete-btn {
+    display: flex;
+  }
+
+  .edit-btn {
+    display: flex;
+  }
+}
