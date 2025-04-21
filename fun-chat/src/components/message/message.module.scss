@@ -36,6 +36,8 @@
   padding: 4px;
   border-radius: 4px;
 
+  font-family: inherit;
+  font-size: 12px;
   word-wrap: break-word;
   white-space: pre-wrap;
 
@@ -71,14 +73,14 @@
 
   display: none;
   padding: 5px;
-  color: rgb(189 189 189);
+  color: rgb(183 183 183);
   background-color: transparent;
 
   @include main-transition('color');
 
   &:hover,
   :focus-visible {
-    color: gray;
+    color: rgb(121 121 121);
   }
 
   svg {
