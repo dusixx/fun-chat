@@ -1,16 +1,23 @@
 $padding: 10px;
 $input-height: 40px;
+$header-height: 35px;
 
 .wrapper {
   @extend %wrapper;
+
+  display: flex;
+  width: 100%;
 }
 
 .inner-wrapper {
   display: flex;
   gap: $padding;
 
+  width: 100%;
+  min-width: 380px;
   height: 50vh;
-  padding: $padding;
+  min-height: 600px;
+  padding: $padding * 1.5;
   border-radius: var(--border-radius);
 
   background-color: white;
@@ -20,20 +27,28 @@ $input-height: 40px;
   display: flex;
   flex-direction: column;
   gap: $padding;
-  width: 40%;
+  width: 35%;
 }
 
 .right-side {
   display: flex;
   flex-direction: column;
   gap: $padding;
-  width: 60%;
+  width: 65%;
 }
 
 .filter-input-wrapper,
 .message-input-wrapper {
+  position: relative;
   display: flex;
-  height: $input-height;
+}
+
+.filter-input-wrapper {
+  height: $header-height;
+}
+
+.message-input-wrapper {
+  min-height: $input-height;
 }
 
 .filter-input,
@@ -42,35 +57,114 @@ $input-height: 40px;
 
   width: 100%;
   border: unset;
-}
+  font-size: 12px;
 
-.message-input {
-  resize: none;
-  display: flex;
+  &::placeholder {
+    font-size: 12px;
+  }
 }
 
 .clear-filter {
   @extend %btn-primary;
+
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+
+  aspect-ratio: 1;
+  height: 100%;
+  padding: 0;
+
+  font-size: 12px;
+  color: rgb(189 189 189);
+
+  background-color: transparent;
+
+  @include main-transition('color');
+
+  &:hover,
+  :focus-visible {
+    color: gray;
+  }
+}
+
+.filter-input:placeholder-shown ~ .clear-filter {
+  display: none;
+}
+
+.message-input {
+  resize: none;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+
+  padding-right: 40px;
+
+  font-size: 13px;
+}
+
+.message-input:focus,
+.message-input:focus-visible,
+.message-input:not(:placeholder-shown) {
+  height: $input-height * 1.6;
 }
 
 .send-message {
   @extend %btn-primary;
+
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+
+  aspect-ratio: 1;
+  height: 30px;
+  padding: 0;
+
+  background-color: transparent;
 }
 
-.users-list,
-.messages-list {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+.logout {
+  @extend %btn-primary;
 
-  border-radius: var(--border-radius);
+  padding: 8px;
+}
 
-  color: var(--color-text);
+.icon-logout {
+  aspect-ratio: 1;
+  width: 15px;
+  fill: white;
+}
 
-  background-color: var(--color-bg-sec-60);
+.icon-send {
+  aspect-ratio: 1;
+  width: 25px;
+  fill: var(--color-btn-bg);
 }
 
 .header {
   display: flex;
-  height: $input-height;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+
+  height: $header-height;
+
+  font-size: 13px;
+}
+
+.header-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.header-current,
+.header-own {
+  overflow: hidden;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
