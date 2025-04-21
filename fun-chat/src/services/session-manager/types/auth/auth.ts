@@ -42,6 +42,8 @@ export type LogoutResponse = AuthResponse & {
 // server
 //
 
+export type ExternalAuthResponse = ExternalLoginResponse | ExternalLogoutResponse;
+
 export type ExternalLoginResponse = AuthResponse & {
   id: null;
   type: RequestType.UserExternalLogin;

@@ -1,3 +1,4 @@
+import { EventType } from '../../constants/index.ts';
 import { JSONParse } from '../../utils/misc.ts';
 import { isStringMessageEvent } from '../../utils/type-guards.ts';
 import { Socket } from '../socket/socket.ts';
@@ -41,13 +42,8 @@ const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT}`;
 const ERR_UNKNOWN_DATA_FORMAT = 'unknown data format';
 
 // singleton
-export class SessionManager {
+export class SessionManager extends EventTarget {
   private static instance: SessionManager = new SessionManager();
-
-  public onSocketClose: EventListener | null = null;
-  public onSocketOpen: EventListener | null = null;
-  public onSocketError: EventListener | null = null;
-  public onSocketMessage: ((data: unknown) => void) | null = null;
 
   private socket: Socket = new Socket(BASE_URL);
   private _currentUser: UserCredentials = {
@@ -56,6 +52,7 @@ export class SessionManager {
   };
 
   private constructor() {
+    super();
     this._currentUser = getCurrentUserFromStorage();
     if (this.currentUser.login) {
       void this.login(this.currentUser.login, this.currentUser.password);
@@ -206,7 +203,7 @@ export class SessionManager {
     return this.sendMessageActionRequest(request, 'isDeleted');
   }
 
-  public async updateMessage(messageId: string, text: string): Promise<boolean> {
+  public async updateMessageText(messageId: string, text: string): Promise<boolean> {
     const request: MessageEditRequest = {
       id: crypto.randomUUID(),
       type: RequestType.MessageEdit,
@@ -310,28 +307,25 @@ export class SessionManager {
 
   private addSocketMessageHandler(): void {
     this.socket.addListener('message', (event: Event) => {
-      if (!isStringMessageEvent(event)) {
-        return;
-      }
-      this.onSocketMessage?.(JSONParse(event.data));
+      this.dispatchEvent(new MessageEvent(EventType.SocketMessage, event));
     });
   }
 
   private addSocketErrorHandler(): void {
     this.socket.addListener('error', (event: Event) => {
-      this.onSocketError?.(event);
+      this.dispatchEvent(new Event(EventType.SocketError, event));
     });
   }
 
   private addSocketCloseHandler(): void {
     this.socket.addListener('close', (event: Event) => {
-      this.onSocketClose?.(event);
+      this.dispatchEvent(new CloseEvent(EventType.SocketClose, event));
     });
   }
 
   private addSocketOpenHandler(): void {
     this.socket.addListener('open', (event: Event) => {
-      this.onSocketOpen?.(event);
+      this.dispatchEvent(new Event(EventType.SocketOpen, event));
     });
   }
 

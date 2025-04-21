@@ -53,7 +53,10 @@ export const isMessageActionResponse = <K extends MessageActionResponseStatus>(
 ): v is MessageActionResponse<K> => {
   return (
     hasOwnKeys(v, 'type', 'payload') &&
-    v.type === RequestType.MessageRead &&
+    ((v.type === RequestType.MessageRead && status === 'isReaded') ||
+      (v.type === RequestType.MessageDelete && status === 'isDeleted') ||
+      (v.type === RequestType.MessageDelivered && status === 'isDelivered') ||
+      (v.type === RequestType.MessageEdit && status === 'isEdited')) &&
     hasOwnKeys(v.payload, 'message') &&
     hasOwnKeys(v.payload.message, 'id', 'status') &&
     hasOwnKeys(v.payload.message.status, status) &&
