@@ -1,12 +1,16 @@
 export enum EventType {
   BeforeContentChange = 'beforecontentchange',
-  BeforeNavigateWinners = 'beforenavigatewinners',
-  BeforeNavigateGarage = 'beforenavigategarage',
-  TrackStarting = 'trackstarting',
-  TrackStarted = 'trackstarted',
-  TrackFinished = 'trackfinished',
-  TrackStopped = 'trackstopped',
-  TrackRemove = 'trackremove',
+  SocketClose = 'socketclose',
+  SocketOpen = 'socketopen',
+  SocketMessage = 'socketmessage',
+  SocketError = 'socketerror',
+  ClickOnUser = 'clickonuser',
+  UserListSelect = 'userlistselect',
+  MessageDelete = 'messagedelete',
+  MessageEdit = 'messageedit',
+  ExternalAuth = 'externalauth',
+  ExternalLogin = 'externallogin',
+  ExternalLogout = 'externallogout',
 }
 
 export enum Icon {
@@ -50,4 +54,5 @@ export enum Visibility {
 
 export enum KeyboardEventKey {
   Escape = 'Escape',
+  Enter = 'Enter',
 }
