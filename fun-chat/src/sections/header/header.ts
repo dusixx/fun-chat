@@ -1,32 +1,23 @@
+import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
+import type { Router } from '../../router/router.ts';
+import { Pathname } from '../main/routes.ts';
 import { createView } from './utils/create-view.ts';
 
 import styles from './header.module.scss';
 
-export type NavSectionName = 'garage' | 'winners';
-
 export class HeaderSection extends Element {
-  public onNavigate: ((sectionName: NavSectionName) => void) | null = null;
-  private garageInput: Element<HTMLInputElement>;
-  private winnersInput: Element<HTMLInputElement>;
+  private aboutButton: Button;
 
-  constructor() {
+  constructor(private router: Router) {
     super({ tag: 'header', className: styles.header });
 
-    const { wrapper, garageRadio, winnersRadio } = createView();
-    this.garageInput = garageRadio;
-    this.winnersInput = winnersRadio;
-
+    const { wrapper, aboutButton } = createView();
+    this.aboutButton = aboutButton;
     this.append(wrapper);
-    this.addInputChangeHandlers();
-  }
 
-  private addInputChangeHandlers(): void {
-    this.garageInput.addListener('change', () => {
-      this.onNavigate?.('garage');
-    });
-    this.winnersInput.addListener('change', () => {
-      this.onNavigate?.('winners');
-    });
+    this.aboutButton.onClick = (): void => {
+      this.router.navigate(Pathname.About);
+    };
   }
 }
