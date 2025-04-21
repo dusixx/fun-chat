@@ -2,7 +2,14 @@ import { Button } from '../../../components/base/button.ts';
 import { div, input } from '../../../components/base/tags.ts';
 
 import styles from '../login-section.module.scss';
-import { LOGIN_PATTERN, PASSWORD_PATTERN } from './validation.ts';
+import {
+  LOGIN_MAX_LEN,
+  LOGIN_MIN_LEN,
+  LOGIN_PATTERN,
+  PASSWORD_MAX_LEN,
+  PASSWORD_MIN_LEN,
+  PASSWORD_PATTERN,
+} from './validation.ts';
 
 const LOGIN_PLACEHOLDER = 'login';
 const PASSWORD_PLACEHOLDER = 'password';
@@ -22,6 +29,8 @@ export const createView = (): {
     className: styles.input,
     pattern: LOGIN_PATTERN,
     placeholder: LOGIN_PLACEHOLDER,
+    maxLength: LOGIN_MAX_LEN,
+    minLength: LOGIN_MIN_LEN,
     required: true,
   });
   const passwordInput = input({
@@ -29,6 +38,8 @@ export const createView = (): {
     type: PASSWORD_TYPE,
     pattern: PASSWORD_PATTERN,
     placeholder: PASSWORD_PLACEHOLDER,
+    maxLength: PASSWORD_MAX_LEN,
+    minLength: PASSWORD_MIN_LEN,
     required: true,
   });
   const loginButton = new Button({ className: styles.loginButton, text: LOGIN_BTN_TEXT });

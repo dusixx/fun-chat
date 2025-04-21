@@ -10,8 +10,8 @@
   flex-direction: column;
   gap: 30px;
 
-  width: 300px;
-  padding: 40px;
+  width: 350px;
+  padding: 50px 30px;
   border-radius: var(--border-radius);
 
   background-color: white;
@@ -19,6 +19,8 @@
 
 .input {
   @extend %text-input;
+
+  width: 100%;
 }
 
 .login-button {

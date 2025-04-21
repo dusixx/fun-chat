@@ -1,8 +1,10 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
 import { showModalMessage } from '../../components/modal/utils/show-modal-message.ts';
+import { KeyboardEventKey } from '../../constants/index.ts';
 import type { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
+import { isKeyPressed } from '../../utils/misc.ts';
 import { isError } from '../../utils/type-guards.ts';
 import { Pathname } from '../main/routes.ts';
 import { createView } from './utils/create-view.ts';
@@ -61,7 +63,7 @@ export class LoginSection extends Element {
         .catch((error: unknown) => {
           if (isError(error)) {
             showModalMessage(error.message, {
-              showCancelButton: false,
+              buttonsVisibility: 'ok',
               parent: this,
             });
           }
@@ -69,7 +71,20 @@ export class LoginSection extends Element {
     };
   }
 
+  private addDocumentKeydownHandler(): void {
+    document.addEventListener('keydown', (event: Event) => {
+      if (event.target !== this.loginInput.node && event.target !== this.passwordInput.node) {
+        return;
+      }
+      if (isKeyPressed(KeyboardEventKey.Enter, event)) {
+        event.preventDefault();
+        this.loginButton.node.click();
+      }
+    });
+  }
+
   private init(): void {
+    this.addDocumentKeydownHandler();
     this.addLoginButtonClickHandler();
     this.addLoginInputHandler();
     this.addPasswordInputHandler();
