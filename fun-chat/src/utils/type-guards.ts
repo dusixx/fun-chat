@@ -1,3 +1,5 @@
+import type { Element } from '../components/base/element.ts';
+
 export const isPositiveInt = (v: number | string): v is number => {
   const number = typeof v === 'number' ? v : parseFloat(v);
   return Number.isInteger(number);
@@ -13,6 +15,10 @@ export const isHTMLSelectElement = (v: unknown): v is HTMLSelectElement => {
 
 export const isHTMLInputElement = (v: unknown): v is HTMLInputElement => {
   return v instanceof HTMLInputElement;
+};
+
+export const isHTMLTextAreaElement = (v: unknown): v is HTMLTextAreaElement => {
+  return v instanceof HTMLTextAreaElement;
 };
 
 export const isHTMLElement = (v: unknown): v is HTMLElement => {
@@ -43,4 +49,16 @@ export const hasOwnKey = <K extends string>(
 
 export const isStringMessageEvent = (v: unknown): v is MessageEvent<string> => {
   return v instanceof MessageEvent && typeof v.data === 'string';
+};
+
+type CustomEventWithTarget<K extends Element> = CustomEvent<K> & {
+  detail: {
+    target: K;
+  };
+};
+
+export const isCustomEventWithTarget = <K extends Element>(
+  event: Event
+): event is CustomEventWithTarget<K> => {
+  return event instanceof CustomEvent && hasOwnKeys(event.detail, 'target');
 };

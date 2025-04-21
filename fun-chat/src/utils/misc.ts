@@ -35,7 +35,26 @@ export const randomizeArray = <T>(array: T[], count: number = array.length): T[]
   );
 };
 
-export const isKeyPressed = (key: KeyboardEventKey, event: KeyboardEvent): boolean => {
+export const isKeyPressed = (key: KeyboardEventKey, event: Event): boolean => {
+  if (!(event instanceof KeyboardEvent)) {
+    return false;
+  }
   const { key: k, ctrlKey: ctrl, altKey: alt, shiftKey: shift } = event;
   return k === key.toString() && !ctrl && !alt && !shift;
+};
+
+export const getDateString = (date: Date): string => {
+  const dt = date.toLocaleString('en-us', { month: 'short', day: 'numeric' });
+
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  const time = `${hours}:${minutes}`;
+
+  return `${dt}, ${time}`;
+};
+
+export const isElementVisible = (node: HTMLElement): boolean => {
+  const rect = node.getBoundingClientRect();
+  const viewHeight = Math.max(document.documentElement.clientHeight, window.innerHeight);
+  return !(rect.bottom < 0 || rect.top - viewHeight >= 0);
 };
