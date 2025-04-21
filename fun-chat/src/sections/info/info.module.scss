@@ -1,0 +1,42 @@
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  justify-content: center;
+}
+
+.inner-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: center;
+
+  width: 350px;
+  padding: 30px;
+  border-radius: var(--border-radius);
+
+  background-color: white;
+}
+
+.back {
+  @extend %btn-primary;
+}
+
+.image {
+  display: flex;
+  width: 50px;
+}
+
+.content {
+  display: flex;
+  font-size: 14px;
+
+  pre {
+    font-family: inherit;
+  }
+
+  a {
+    color: var(--color-btn-bg);
+    text-decoration: none;
+  }
+}
