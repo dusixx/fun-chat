@@ -1,0 +1,23 @@
+.footer {
+  margin-top: 40px;
+}
+
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo {
+  cursor: pointer;
+  display: flex;
+  aspect-ratio: 1;
+  width: 26px;
+}
+
+.copyright {
+  font-size: 12px;
+}
