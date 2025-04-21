@@ -1,6 +1,7 @@
 body {
   overflow-y: scroll;
 
+  height: 100vh;
   margin: 0;
 
   font-family: Comfortaa, sans-serif;
@@ -31,26 +32,26 @@ ul {
 
 :root {
   --color-text: rgb(53 53 53);
-  --color-bg: rgb(245 245 245);
+  --color-bg: rgb(233 233 233);
   --color-bg-sec: rgb(232 233 238);
-  --color-bg-sec-60: rgb(232 233 238 / 60%);
+  --color-bg-sec-60: rgb(232 233 238 / 65%);
   --color-modal-bg: rgb(246 246 246);
   --color-accent: #eb004a;
   --color-accent-20: rgb(206 20 104 / 20%);
   --color-invalid-bg: rgb(255 243 248);
   --color-backdrop-bg: rgb(120 120 120 / 80%);
-  --color-btn-bg: #005aea;
+  --color-btn-bg: #3794ff;
   --color-btn-bg-sec: #59ac00;
   --color-btn: white;
   --color-border: rgb(202 202 202);
   --color-border-active: rgb(78 158 255);
   --color-picked-option-bg: #e6f9d3;
-  --box-shadow: 0 1px 1px 1px rgb(203 203 203/ 70%);
-  --border-radius: 40px;
+  --box-shadow: 0 1px 1px 1px rgb(203 203 203/ 50%);
+  --border-radius: 6px;
   --border-radius-sm: 2px;
   --max-width: 1280px;
-  --wrapper-max-width: 1280px;
-  --wrapper-min-width: 450px;
+  --wrapper-max-width: 1024px;
+  --wrapper-min-width: 380px;
   --backdrop-zindex: 1000;
 
   // car and track
@@ -62,4 +63,5 @@ ul {
   --track-button-width: 27px;
   --track-buttons-gap: 8px;
   --tracks-gap: 22px;
+  --empty-message-list-text: 'there is nothing here yet';
 }
