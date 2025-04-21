@@ -58,7 +58,10 @@ export const textArea = (props?: Props<HTMLTextAreaElement>): Element<HTMLTextAr
   return new Element<HTMLTextAreaElement>({ tag: 'textarea', ...props });
 };
 
-export const anchor = (props?: Props, ...children: Element[]): Element<HTMLAnchorElement> => {
+export const anchor = (
+  props?: Props<HTMLAnchorElement>,
+  ...children: Element[]
+): Element<HTMLAnchorElement> => {
   return new Element<HTMLAnchorElement>({ tag: 'a', ...props }, ...children);
 };
 
@@ -76,6 +79,13 @@ export const header = (props?: Props, ...children: Element[]): Element => {
 
 export const main = (props?: Props, ...children: Element[]): Element => {
   return new Element({ tag: 'main', ...props }, ...children);
+};
+
+export const pre = (
+  props?: Props<HTMLPreElement>,
+  ...children: Element[]
+): Element<HTMLPreElement> => {
+  return new Element<HTMLPreElement>({ tag: 'pre', ...props }, ...children);
 };
 
 export const img = (

@@ -42,7 +42,7 @@ export class Element<T extends HTMLElement = HTMLElement> extends BaseElement<T>
 
   public dispatchCustom(
     eventType: string,
-    detail: Record<string, unknown>,
+    detail?: Record<string, unknown>,
     options?: EventInit
   ): boolean {
     return this.node.dispatchEvent(
