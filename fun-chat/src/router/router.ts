@@ -1,5 +1,5 @@
-import type { Route } from '../app/routes.ts';
-import { Pathname } from '../app/routes.ts';
+import type { Route } from '../sections/main/routes.ts';
+import { Pathname } from '../sections/main/routes.ts';
 
 enum HistoryAction {
   ReplaceState = 'replaceState',
