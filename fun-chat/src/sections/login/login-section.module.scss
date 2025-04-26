@@ -26,3 +26,30 @@
 .login-button {
   @extend %btn-primary;
 }
+
+.password-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.show-password-label {
+  cursor: pointer;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+
+  width: 100%;
+
+  font-size: 10px;
+
+  opacity: 0.8;
+}
+
+.show-password-input {
+  cursor: pointer;
+  height: 13px;
+}

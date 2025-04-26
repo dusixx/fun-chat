@@ -1,5 +1,7 @@
+/* eslint-disable max-lines-per-function */
 import { Button } from '../../../components/base/button.ts';
-import { div, input } from '../../../components/base/tags.ts';
+import { div, input, label } from '../../../components/base/tags.ts';
+import { InputType } from '../../../constants/index.ts';
 
 import styles from '../login-section.module.scss';
 import {
@@ -13,13 +15,15 @@ import {
 
 const LOGIN_PLACEHOLDER = 'login';
 const PASSWORD_PLACEHOLDER = 'password';
-const PASSWORD_TYPE = 'password';
 const LOGIN_BTN_TEXT = 'login';
+const SHOW_PASSWORD_INPUT_ID = 'show-password-id';
+const SHOW_PASSWORD_LABEL_TEXT = 'Show password';
 
 export const createView = (): {
   wrapper: ReturnType<typeof div>;
   loginInput: ReturnType<typeof input>;
   passwordInput: ReturnType<typeof input>;
+  showPasswordInput: ReturnType<typeof input>;
   loginButton: Button;
 } => {
   const formWrapper = div({ className: styles.formWrapper });
@@ -35,7 +39,7 @@ export const createView = (): {
   });
   const passwordInput = input({
     className: styles.input,
-    type: PASSWORD_TYPE,
+    type: InputType.Password,
     pattern: PASSWORD_PATTERN,
     placeholder: PASSWORD_PLACEHOLDER,
     maxLength: PASSWORD_MAX_LEN,
@@ -44,12 +48,33 @@ export const createView = (): {
   });
   const loginButton = new Button({ className: styles.loginButton, text: LOGIN_BTN_TEXT });
 
-  formWrapper.append(loginInput, passwordInput, loginButton);
+  const showPasswordInput = input({
+    type: InputType.Checkbox,
+    className: styles.showPasswordInput,
+    id: SHOW_PASSWORD_INPUT_ID,
+  });
+  const showPasswordLabel = label(
+    {
+      className: styles.showPasswordLabel,
+      text: SHOW_PASSWORD_LABEL_TEXT,
+      htmlFor: SHOW_PASSWORD_INPUT_ID,
+    },
+    showPasswordInput
+  );
+
+  const passwordWrapper = div(
+    { className: styles.passwordWrapper },
+    passwordInput,
+    showPasswordLabel
+  );
+
+  formWrapper.append(loginInput, passwordWrapper, loginButton);
 
   return {
     loginInput,
     passwordInput,
     loginButton,
     wrapper,
+    showPasswordInput,
   };
 };

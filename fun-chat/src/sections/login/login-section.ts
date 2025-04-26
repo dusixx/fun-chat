@@ -1,7 +1,7 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
 import { showModalMessage } from '../../components/modal/utils/show-modal-message.ts';
-import { KeyboardEventKey } from '../../constants/index.ts';
+import { InputType, KeyboardEventKey } from '../../constants/index.ts';
 import type { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
 import { isKeyPressed } from '../../utils/misc.ts';
@@ -15,18 +15,21 @@ import {
 } from './utils/validation.ts';
 
 export class LoginSection extends Element {
+  private sessionManager: SessionManager = SessionManager.getInstance();
+
   private loginInput: Element<HTMLInputElement>;
   private passwordInput: Element<HTMLInputElement>;
+  private showPasswordInput: Element<HTMLInputElement>;
   private loginButton: Button;
-  private sessionManager: SessionManager = SessionManager.getInstance();
 
   constructor(private router: Router) {
     super({ tag: 'section' });
 
-    const { wrapper, loginButton, loginInput, passwordInput } = createView();
+    const { wrapper, loginButton, loginInput, passwordInput, showPasswordInput } = createView();
     this.loginInput = loginInput;
     this.passwordInput = passwordInput;
     this.loginButton = loginButton;
+    this.showPasswordInput = showPasswordInput;
 
     this.append(wrapper);
     this.init();
@@ -83,7 +86,17 @@ export class LoginSection extends Element {
     });
   }
 
+  private addShowPasswordInputChangeHandler(): void {
+    const { showPasswordInput, passwordInput } = this;
+    showPasswordInput.addListener('change', () => {
+      passwordInput.node.type = showPasswordInput.node.checked
+        ? InputType.Text
+        : InputType.Password;
+    });
+  }
+
   private init(): void {
+    this.addShowPasswordInputChangeHandler();
     this.addDocumentKeydownHandler();
     this.addLoginButtonClickHandler();
     this.addLoginInputHandler();
