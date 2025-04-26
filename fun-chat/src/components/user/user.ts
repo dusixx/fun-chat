@@ -205,6 +205,8 @@ export class User extends Element<HTMLDivElement> {
     if (message.from !== this.login || message.to !== this.sessionManager.currentUser.login) {
       return;
     }
+    // console.debug(this.parent.currentUser, '---', this);
+
     this._messageHistory.push(message);
     if (this.parent.currentUser !== this) {
       this.unreadCount += 1;
