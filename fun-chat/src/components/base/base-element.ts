@@ -1,3 +1,4 @@
+import { notEmpty } from '../../utils/type-guards.ts';
 import type { BaseElementProps } from './create-element.ts';
 import { createElement } from './create-element.ts';
 
@@ -29,6 +30,35 @@ export class BaseElement<T extends HTMLElement = HTMLElement> {
       }
     });
     this.node.append(...children.map((child) => child?.node ?? ''));
+  }
+
+  public afterChild(
+    targetElement: BaseElement,
+    ...children: (BaseElement | null | undefined)[]
+  ): void {
+    const index = this.children.indexOf(targetElement);
+    if (index < 0) {
+      return;
+    }
+    const elements = children.filter(notEmpty);
+    this.children = this.children.filter((item) => !elements.includes(item));
+    this.children.splice(index + 1, 0, ...elements);
+    targetElement.node.after(...elements.map((item) => item.node));
+  }
+
+  public beforeChild(
+    targetElement: BaseElement,
+    ...children: (BaseElement | null | undefined)[]
+  ): void {
+    const index = this.children.indexOf(targetElement);
+    if (index < 0) {
+      return;
+    }
+
+    const elements = children.filter(notEmpty);
+    this.children = this.children.filter((item) => !elements.includes(item));
+    this.children.splice((index || -1) + 1, 0, ...elements);
+    targetElement.node.before(...elements.map((item) => item.node));
   }
 
   public setAttribute(attributes: Record<string, string>): void {
