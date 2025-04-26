@@ -1,10 +1,4 @@
-import type { RequestType } from '../../utils/index.ts';
-
-// export type GeneralRequest = {
-//   id: string | null;
-//   type: RequestType;
-//   payload: unknown;
-// };
+import type { RequestType } from '../../../../constants/index.ts';
 
 export type ErrorResponse = {
   id: string;

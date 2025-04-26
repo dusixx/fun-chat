@@ -1,4 +1,4 @@
-import type { RequestType } from '../../utils/index.ts';
+import type { RequestType } from '../../../../constants/index.ts';
 
 export type AuthRequest = {
   id: string;

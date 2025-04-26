@@ -1,4 +1,4 @@
-import { EventType } from '../../constants/index.ts';
+import { EventType, RequestType } from '../../constants/index.ts';
 import { JSONParse } from '../../utils/misc.ts';
 import { isStringMessageEvent } from '../../utils/type-guards.ts';
 import { Socket } from '../socket/socket.ts';
@@ -31,15 +31,13 @@ import type { UserCredentials } from './utils/index.ts';
 import {
   doesRequestMatchResposne,
   getCurrentUserFromStorage,
-  RequestType,
   setCurrentUserToStorage,
+  UnknownDataFormatError,
 } from './utils/index.ts';
 
 const BASE_PORT = '4000';
 const BASE_HOST = 'localhost';
 const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT}`;
-
-const ERR_UNKNOWN_DATA_FORMAT = 'unknown data format';
 
 // singleton
 export class SessionManager extends EventTarget {
@@ -55,7 +53,7 @@ export class SessionManager extends EventTarget {
     super();
     this._currentUser = getCurrentUserFromStorage();
     if (this.currentUser.login) {
-      void this.login(this.currentUser.login, this.currentUser.password);
+      void this.login(this.currentUser.login, this.currentUser.password).catch(console.debug);
     }
     this.init();
   }
@@ -83,48 +81,34 @@ export class SessionManager extends EventTarget {
         },
       },
     };
-    return this.sendRequest(request)
-      .then((response) => {
-        if (isLoginResponse(response)) {
-          this._currentUser = {
-            login,
-            password,
-          };
-          return response.payload.user.isLogined;
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(request);
+    if (!isLoginResponse(response)) {
+      throw new UnknownDataFormatError();
+    }
+    this._currentUser = {
+      login,
+      password,
+    };
+    return response.payload.user.isLogined;
   }
 
   public async logout(): Promise<boolean> {
-    const { login, password } = this.currentUser;
     const rquest: LogoutRequest = {
       id: crypto.randomUUID(),
       type: RequestType.UserLogout,
       payload: {
-        user: {
-          login,
-          password,
-        },
+        user: this.currentUser,
       },
     };
-    return this.sendRequest(rquest)
-      .then((response) => {
-        if (isLogoutResponse(response)) {
-          this._currentUser = {
-            login: '',
-            password: '',
-          };
-          return !response.payload.user.isLogined;
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(rquest);
+    if (!isLogoutResponse(response)) {
+      throw new UnknownDataFormatError();
+    }
+    this._currentUser = {
+      login: '',
+      password: '',
+    };
+    return !response.payload.user.isLogined;
   }
 
   public async sendMessage(message: UserMessage): Promise<UserMessageInfo> {
@@ -135,16 +119,11 @@ export class SessionManager extends EventTarget {
         message,
       },
     };
-    return this.sendRequest(request)
-      .then((response) => {
-        if (isMessageSendResponse(response)) {
-          return response.payload.message;
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(request);
+    if (!isMessageSendResponse(response)) {
+      throw new UnknownDataFormatError();
+    }
+    return response.payload.message;
   }
 
   public async getMessagesHistory(from: string): Promise<UserMessageInfo[]> {
@@ -157,16 +136,11 @@ export class SessionManager extends EventTarget {
         },
       },
     };
-    return this.sendRequest(request)
-      .then((response) => {
-        if (isMessagesHistoryResponse(response)) {
-          return response.payload.messages;
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(request);
+    if (!isMessagesHistoryResponse(response)) {
+      throw new UnknownDataFormatError();
+    }
+    return response.payload.messages;
   }
 
   public async getActiveUsers(): Promise<UserData[]> {
@@ -221,16 +195,11 @@ export class SessionManager extends EventTarget {
     request: unknown,
     status: MessageActionResponseStatus
   ): Promise<boolean> {
-    return this.sendRequest(request)
-      .then((response) => {
-        if (isMessageActionResponse(response, status) && response.id !== null) {
-          return response.payload.message.status[status];
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(request);
+    if (!isMessageActionResponse(response, status) || response.id === null) {
+      throw new UnknownDataFormatError();
+    }
+    return response.payload.message.status[status];
   }
 
   private async getUsers(status: UserStatus): Promise<UserData[]> {
@@ -239,16 +208,11 @@ export class SessionManager extends EventTarget {
       type: status === 'active' ? RequestType.UserActive : RequestType.UserInactive,
       payload: null,
     };
-    return this.sendRequest(request)
-      .then((response) => {
-        if (isUsersResponse(response)) {
-          return response.payload.users;
-        }
-        throw new Error(ERR_UNKNOWN_DATA_FORMAT);
-      })
-      .catch((error: unknown) => {
-        throw error;
-      });
+    const response = await this.sendRequest(request);
+    if (!isUsersResponse(response)) {
+      throw new UnknownDataFormatError();
+    }
+    return response.payload.users;
   }
 
   private async waitSocketOpen(): Promise<boolean> {
@@ -272,7 +236,6 @@ export class SessionManager extends EventTarget {
 
   private async sendRequest(request: unknown): Promise<unknown> {
     const { socket } = this;
-
     const isOpenned = await this.waitSocketOpen();
     if (!isOpenned) {
       return;
@@ -285,15 +248,15 @@ export class SessionManager extends EventTarget {
           return;
         }
         const response = JSONParse(event.data);
-
-        if (isErrorResponse(response)) {
-          reject(new Error(response.payload.error));
-        } else if (doesRequestMatchResposne(request, response)) {
-          resolve(response);
-        } else {
+        if (!doesRequestMatchResposne(request, response)) {
           return;
         }
         socket.removeListener('message', handleResponse);
+
+        if (isErrorResponse(response)) {
+          reject(new Error(response.payload.error));
+        }
+        resolve(response);
       };
       socket.addListener('message', handleResponse);
     });

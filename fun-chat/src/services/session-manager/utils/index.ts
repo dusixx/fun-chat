@@ -1,22 +1,6 @@
 import { JSONParse } from '../../../utils/misc.ts';
 import { hasOwnKeys } from '../../../utils/type-guards.ts';
 
-export enum RequestType {
-  UserLogin = 'USER_LOGIN',
-  UserLogout = 'USER_LOGOUT',
-  UserActive = 'USER_ACTIVE',
-  UserInactive = 'USER_INACTIVE',
-  MessageFromUser = 'MSG_FROM_USER',
-  MessageSend = 'MSG_SEND',
-  MessageRead = 'MSG_READ',
-  MessageDelete = 'MSG_DELETE',
-  MessageEdit = 'MSG_EDIT',
-  UserExternalLogin = 'USER_EXTERNAL_LOGIN',
-  UserExternalLogout = 'USER_EXTERNAL_LOGOUT',
-  MessageDelivered = 'MSG_DELIVER',
-  Error = 'ERROR',
-}
-
 const SS_CURRENT_USER_KEY = 'fc-current-user-7gtr55sd';
 
 export const doesRequestMatchResposne = (request: unknown, response: unknown): boolean => {
@@ -51,3 +35,11 @@ export const getCurrentUserFromStorage = (): UserCredentials => {
 export const setCurrentUserToStorage = (user: UserCredentials): void => {
   sessionStorage.setItem(SS_CURRENT_USER_KEY, JSON.stringify(user));
 };
+
+const ERR_UNKNOWN_DATA_FORMAT = 'unknown data format';
+
+export class UnknownDataFormatError extends Error {
+  constructor() {
+    super(ERR_UNKNOWN_DATA_FORMAT);
+  }
+}

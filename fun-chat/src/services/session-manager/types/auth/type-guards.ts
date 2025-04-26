@@ -1,5 +1,6 @@
+import { RequestType } from '../../../../constants/index.ts';
 import { hasOwnKeys } from '../../../../utils/type-guards.ts';
-import { RequestType } from '../../utils/index.ts';
+
 import type {
   AuthResponse,
   ExternalAuthResponse,
