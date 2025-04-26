@@ -1,5 +1,6 @@
 import type { Button } from '../base/index.js';
 import { Element } from '../base/index.js';
+import { isHTMLElement } from './../../utils/type-guards';
 import type { div } from './../base/tags';
 import { scrollLock } from './utils/scroll-lock.js';
 
@@ -14,7 +15,7 @@ import type {
 } from './types.js';
 import { createView } from './utils/create-view.js';
 
-import { isHTMLButtonElement, isHTMLElement } from '../../utils/type-guards.js';
+import { isHTMLButtonElement } from '../../utils/type-guards.js';
 import styles from './modal.module.scss';
 
 const { body } = document;
@@ -71,7 +72,6 @@ export class Modal extends Element<HTMLDivElement> {
     this.toggle(true);
   }
 
-  // TODO: проверять - если не открыто - выходить
   public close(result: ModalResult): void {
     this.toggle(false);
     this.onClose?.(result);
@@ -162,20 +162,30 @@ export class Modal extends Element<HTMLDivElement> {
     parent[action](this);
   }
 
-  private toggle(flag: boolean): void {
-    if (flag) {
-      scrollLock.toggle(true);
-      document.addEventListener('keydown', this.handleDocumentKeydown);
+  private appendModal(): void {
+    scrollLock.toggle(true);
+    document.addEventListener('keydown', this.handleDocumentKeydown);
 
+    // if current tab is not active raf will not work and modal will not be closed
+    // so we close it immediately
+    if (document.visibilityState === 'hidden') {
+      this.toggleClass(styles.active, true);
+    } else {
       requestAnimationFrame(() => this.toggleClass(styles.active, true));
-      this.render(true);
-
-      return;
     }
-    // remove
+    this.render(true);
+  }
+
+  private removeModal(): void {
     scrollLock.toggle(false);
     document.removeEventListener('keydown', this.handleDocumentKeydown);
     this.toggleClass(styles.active, false);
+
+    // same as raf
+    if (document.visibilityState === 'hidden') {
+      this.render(false);
+      return;
+    }
     this.addListener(
       'transitionend',
       () => {
@@ -183,5 +193,13 @@ export class Modal extends Element<HTMLDivElement> {
       },
       { once: true }
     );
+  }
+
+  private toggle(flag: boolean): void {
+    if (flag) {
+      this.appendModal();
+    } else {
+      this.removeModal();
+    }
   }
 }
