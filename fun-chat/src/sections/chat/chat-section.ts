@@ -1,5 +1,6 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
+// import { EmojiList } from '../../components/emoji-list/emoji-list.ts';
 import type { MessageList } from '../../components/message-list/message-list.ts';
 import type { Message } from '../../components/message/message.ts';
 import type { UserList } from '../../components/user-list/user-list.ts';
@@ -8,10 +9,14 @@ import { EventType, KeyboardEventKey } from '../../constants/index.ts';
 import type { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
 import { isKeyPressed } from '../../utils/misc.ts';
-import { isHTMLElement, isHTMLTextAreaElement } from '../../utils/type-guards.ts';
+import { isCustomEventWithTarget, isHTMLTextAreaElement } from '../../utils/type-guards.ts';
 import { Pathname } from '../main/routes.ts';
 import { createView } from './utils/create-view.ts';
 import type { ChatSectionView } from './utils/types.ts';
+
+const isValidMessage = (text: string): boolean => {
+  return text.trim().length !== 0;
+};
 
 export class ChatSection extends Element {
   private sessionManager: SessionManager = SessionManager.getInstance();
@@ -26,6 +31,7 @@ export class ChatSection extends Element {
   private currentUser: ChatSectionView['currentUser'];
   private ownLogin: ChatSectionView['ownLogin'];
   private editedMessage: Message | null = null;
+  // private emojiList = new EmojiList();
 
   constructor(private router: Router) {
     super({ tag: 'section' });
@@ -61,7 +67,8 @@ export class ChatSection extends Element {
 
   private sendCurrentMessage(): void {
     const { userList, sessionManager, messageInput, messageList } = this;
-    if (!userList.currentUser || !messageInput.node.value) {
+    if (!userList.currentUser || !isValidMessage(messageInput.node.value)) {
+      this.messageInput.node.value = '';
       return;
     }
     void sessionManager
@@ -71,7 +78,7 @@ export class ChatSection extends Element {
       })
       .then((messageInfo) => {
         messageList.currentUser?.messageHistory.push(messageInfo);
-        messageList.appendMessage(messageInfo, true);
+        messageList.appendNewMessage(messageInfo, true);
         messageInput.node.value = '';
       })
       .catch(console.debug);
@@ -83,7 +90,8 @@ export class ChatSection extends Element {
     }
     const { id } = this.editedMessage;
     const newText = this.messageInput.node.value;
-    if (!newText) {
+    if (!isValidMessage(newText)) {
+      this.messageInput.node.value = '';
       return;
     }
     void this.sessionManager
@@ -138,7 +146,7 @@ export class ChatSection extends Element {
     });
   }
 
-  private appendHeaderCurrentUser(user: User): void {
+  private updateHeaderCurrentUser(user: User): void {
     this.currentUser.removeChildren();
     const userClone = new User(user, this.userList);
     userClone.headerMode = true;
@@ -150,21 +158,32 @@ export class ChatSection extends Element {
     userList.onSelect = (currentUser: User): void => {
       messageList.update(currentUser);
       this.messageInput.node.disabled = false;
-      this.appendHeaderCurrentUser(currentUser);
+      this.updateHeaderCurrentUser(currentUser);
     };
   }
 
   private addMessageEditHandler(): void {
-    this.addListener(EventType.MessageEdit, ({ target }: Event) => {
-      if (!isHTMLElement(target)) {
+    this.addListener(EventType.MessageEdit, (event: Event) => {
+      if (!isCustomEventWithTarget<Message>(event)) {
         return;
       }
-      const message = this.messageList.getMessageByNode(target);
-      if (message) {
-        this.editedMessage = message;
-        this.messageInput.node.value = message.text;
-        this.messageInput.node.focus();
-        this.sendMessageBtn.disabled = false;
+      const message = event.detail.target;
+
+      this.editedMessage = message;
+      this.messageInput.node.value = message.text;
+      this.sendMessageBtn.disabled = false;
+      this.messageInput.node.focus();
+    });
+  }
+
+  private addMessageDeleteHandler(): void {
+    this.addListener(EventType.MessageDelete, (event: Event) => {
+      if (!isCustomEventWithTarget<Message>(event)) {
+        return;
+      }
+      const message = event.detail.target;
+      if (message === this.editedMessage) {
+        this.handleEscapeKeydown();
       }
     });
   }
@@ -201,10 +220,18 @@ export class ChatSection extends Element {
     };
   }
 
+  private addBeforeContentChangeHandler(): void {
+    document.addEventListener(EventType.BeforeContentChange, () => {
+      this.messageList.clear();
+    });
+  }
+
   private init(): void {
     this.sendMessageBtn.disabled = true;
     this.messageInput.node.disabled = true;
 
+    this.addBeforeContentChangeHandler();
+    this.addMessageDeleteHandler();
     this.addLogoutClickHandler();
     this.addDocumentKeydownHandler();
     this.addMessageEditHandler();

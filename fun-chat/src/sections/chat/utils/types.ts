@@ -16,6 +16,7 @@ export type RightSideView = {
   messageList: MessageList;
   messageInput: ReturnType<typeof textArea>;
   sendMessage: Button;
+  openEmojiList: Button;
   logoutButton: Button;
   currentUser: ReturnType<typeof div>;
   ownLogin: ReturnType<typeof span>;
