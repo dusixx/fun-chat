@@ -62,3 +62,7 @@ export const isCustomEventWithTarget = <K extends Element>(
 ): event is CustomEventWithTarget<K> => {
   return event instanceof CustomEvent && hasOwnKeys(event.detail, 'target');
 };
+
+export const notEmpty = <T>(value: T | null | undefined): value is T => {
+  return value != null;
+};
