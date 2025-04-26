@@ -7,6 +7,8 @@ import styles from './info.module.scss';
 
 type Props = { imagePath: string; html: string };
 
+const IMAGE_SIZE = 50;
+
 export class InfoSection extends Element {
   constructor(router: Router, { imagePath, html }: Props) {
     super({ tag: 'section' });
@@ -14,7 +16,12 @@ export class InfoSection extends Element {
     const wrapper = div({ className: styles.wrapper });
     const innerWrapper = div({ className: styles.innerWrapper });
 
-    const image = img({ className: styles.image, src: imagePath, alt: 'section image' });
+    const image = img({
+      className: styles.image,
+      src: imagePath,
+      alt: 'section image',
+      width: IMAGE_SIZE,
+    });
     const content = div({ className: styles.content });
     content.node.insertAdjacentHTML('beforeend', html);
     const backButton = new Button({ className: styles.back, text: `back` });
