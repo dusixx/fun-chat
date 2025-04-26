@@ -1,7 +1,6 @@
 import { Element } from '../../components/base/element.ts';
 import { div } from '../../components/base/tags.ts';
 import type { Modal } from '../../components/modal/modal.ts';
-
 import { EventType } from '../../constants/index.ts';
 import { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
@@ -34,6 +33,24 @@ export class MainSection extends Element {
   public setContent(content: Element): void {
     this.wrapper.removeChildren();
     this.wrapper.append(content);
+  }
+
+  private async relogin(): Promise<void> {
+    const { login, password } = this.sessionManager.currentUser;
+    try {
+      await this.sessionManager.login(login, password);
+    } catch {
+      return;
+    }
+  }
+
+  private async refreshCurrentPage(): Promise<void> {
+    if (this.sessionManager.isLogined) {
+      await this.relogin();
+      this.router.navigate(this.currentPathname);
+    } else {
+      this.router.navigate(Pathname.Login, true);
+    }
   }
 
   private handleRootRoute(): void {
@@ -77,29 +94,17 @@ export class MainSection extends Element {
     });
   }
 
-  private addSocketErrorHandler(): void {
-    this.sessionManager.addEventListener(EventType.SocketError, () => {
-      this.statusModal.open();
-    });
-  }
-
   private addSocketOpenHandler(): void {
     this.sessionManager.addEventListener(EventType.SocketOpen, () => {
-      // TODO: не закрывает при переключении с другой вкладки
       this.statusModal.close('confirmed');
-      this.router.navigate(Pathname.Root);
+      void this.refreshCurrentPage();
     });
   }
 
   private init(): void {
-    this.addSocketErrorHandler();
+    this.statusModal.open();
+
     this.addSocketCloseHandler();
     this.addSocketOpenHandler();
-
-    // document.addEventListener('visibilitychange', () => {
-    //   if (document.visibilityState === 'visible') {
-    //     this.statusModal.close('confirmed');
-    //   }
-    // });
   }
 }

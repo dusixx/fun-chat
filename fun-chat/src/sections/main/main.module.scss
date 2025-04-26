@@ -13,8 +13,9 @@ $spinner-size: 20px;
 
 .status-modal-content {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   align-items: center;
+  font-size: 14px;
 
   img {
     width: $spinner-size;
