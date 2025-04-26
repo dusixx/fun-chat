@@ -7,9 +7,9 @@ import type {
 import { getDateString } from '../../utils/misc.ts';
 import type { Button } from '../base/button.ts';
 import { Element } from '../base/element.ts';
+import { createView } from './utils/create-view.ts';
 
 import styles from './message.module.scss';
-import { createView } from './utils/create-view.ts';
 
 enum MessageStatusText {
   Sent = 'sent',
@@ -122,21 +122,21 @@ export class Message extends Element<HTMLDivElement> {
     }
   }
 
-  private addDeleteClickHandler(): void {
-    this.deleteButton.onClick = (): void => {
-      this.dispatch(EventType.MessageDelete);
-    };
+  private addDeleteMouseDownHandler(): void {
+    this.deleteButton.addListener('mousedown', () => {
+      this.dispatchCustom(EventType.MessageDelete);
+    });
   }
 
-  private addEditClickHandler(): void {
-    this.editButton.onClick = (): void => {
-      this.dispatch(EventType.MessageEdit);
-    };
+  private addEditMouseDownHandler(): void {
+    this.editButton.addListener('mousedown', () => {
+      this.dispatchCustom(EventType.MessageEdit);
+    });
   }
 
   private init(from: string): void {
     this.toggleOwnClass(from);
-    this.addDeleteClickHandler();
-    this.addEditClickHandler();
+    this.addDeleteMouseDownHandler();
+    this.addEditMouseDownHandler();
   }
 }
