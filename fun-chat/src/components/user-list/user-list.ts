@@ -1,4 +1,4 @@
-import { EventType, Visibility } from '../../constants/index.ts';
+import { EventType, RequestType, Visibility } from '../../constants/index.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
 import type { ExternalAuthResponse } from '../../services/session-manager/types/auth/auth.ts';
 import { isExternalAuthResponse } from '../../services/session-manager/types/auth/type-guards.ts';
@@ -16,7 +16,7 @@ export class UserList extends Element<HTMLDivElement> {
   public onSelect: OnSelectHandler = null;
   private _currentUser: User | null = null;
   private sessionManager: SessionManager = SessionManager.getInstance();
-  private usersMap: Map<string, User> = new Map(); // <login, User>
+  private usersMap: Map<string /* login */, User> = new Map();
 
   constructor() {
     super({ className: styles.list });
@@ -92,18 +92,28 @@ export class UserList extends Element<HTMLDivElement> {
     });
   }
 
-  private appendNewUser(userData: UserData): void {
+  private addNewUser(userData: UserData): void {
     const user = new User(userData, this);
     user.toggleClass(styles.listItem, true);
     this.usersMap.set(userData.login, user);
-    this.append(user);
+
+    if (this.children.length) {
+      this.beforeChild(this.children[0], user);
+    } else {
+      this.append(user);
+    }
   }
 
   private handleUserExternalAuth(data: ExternalAuthResponse): void {
     const { user } = data.payload;
     const foundUser = this.usersMap.get(user.login);
     if (!foundUser) {
-      this.appendNewUser(user);
+      // login new
+      this.addNewUser(user);
+    } else if (data.type === RequestType.UserExternalLogin && this.children.length) {
+      this.beforeChild(this.children[0], foundUser);
+    } else if (data.type === RequestType.UserExternalLogout && this.children.length) {
+      this.afterChild(this.children[this.children.length - 1], foundUser);
     }
   }
 

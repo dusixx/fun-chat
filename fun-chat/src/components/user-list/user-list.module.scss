@@ -7,7 +7,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 
   padding: 6px;
   border-radius: var(--border-radius);
@@ -22,7 +22,7 @@
 }
 
 .list:empty::after {
-  content: 'there is nobody here yet';
+  content: var(--empty-user-list-text);
 
   position: absolute;
   top: 50%;
@@ -48,10 +48,11 @@
   }
 }
 
-.list-item:hover {
-  background-color: rgb(230 230 230);
+.list-item:hover,
+:focus-visible {
+  background-color: rgb(225 225 225);
 }
 
 .selected {
-  background-color: rgb(201 235 255 / 90%);
+  background-color: rgb(191 234 255 / 90%);
 }
