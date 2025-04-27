@@ -3,6 +3,8 @@ const NORMAL_CLOSURE_CODE = 1000;
 
 export type SocketStatus = 'connecting' | 'open' | 'closing' | 'closed';
 
+const SOCKET_STATUS: SocketStatus[] = ['connecting', 'open', 'closing', 'closed'];
+
 export class Socket extends EventTarget {
   private socket: WebSocket;
   private url: string;
@@ -16,17 +18,7 @@ export class Socket extends EventTarget {
   }
 
   public get status(): SocketStatus {
-    const { socket } = this;
-    switch (socket.readyState) {
-      case socket.CONNECTING:
-        return 'connecting';
-      case socket.OPEN:
-        return 'open';
-      case socket.CLOSING:
-        return 'closing';
-      default:
-        return 'closed';
-    }
+    return SOCKET_STATUS[this.socket.readyState];
   }
 
   public stopReopening(): void {
