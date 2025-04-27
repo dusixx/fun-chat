@@ -9,15 +9,13 @@ import { Element } from '../base/element.ts';
 import { div } from '../base/tags.ts';
 import { Message } from '../message/message.ts';
 import type { User } from '../user/user.ts';
+import { Scrollable } from './utils/scrollable.ts';
 
 import styles from './message-list.module.scss';
-import { Scrollable } from './utils/scrollable.ts';
 
 const DIVIDER_TEXT = 'new messages';
 
 export class MessageList extends Element<HTMLDivElement> {
-  public readonly id = crypto.randomUUID();
-
   private sessionManager: SessionManager = SessionManager.getInstance();
   private messagesMap: Map<string /* id */, Message> = new Map();
   private _currentUser: User | null = null;
@@ -35,7 +33,11 @@ export class MessageList extends Element<HTMLDivElement> {
     return this._currentUser;
   }
 
-  public clear(): void {
+  public get hasUnread(): boolean {
+    return this.firstUnread !== null;
+  }
+
+  public reset(): void {
     this._currentUser = null;
     this.removeChildren();
     this.messagesMap.clear();
@@ -43,9 +45,7 @@ export class MessageList extends Element<HTMLDivElement> {
 
   public update(currentUser: User): void {
     this.updateCurrentUser(currentUser);
-
-    this.hideDivider();
-    this.firstUnread = null;
+    this.resetUnread();
 
     this.removeChildren();
     this.messagesMap.clear();
@@ -72,6 +72,9 @@ export class MessageList extends Element<HTMLDivElement> {
     message.toggleClass(styles.listItem, true);
 
     this.append(message);
+    if (this.hasUnread) {
+      return;
+    }
     if (autoscroll) {
       message.node.scrollIntoView();
     }
@@ -102,27 +105,49 @@ export class MessageList extends Element<HTMLDivElement> {
     if (!this.firstUnread) {
       return;
     }
-    this.firstUnread.node.before(this.divider.node);
-    void this.scrollable.scrollIntoView(this.divider).then(this.addDividerLogicListeners);
+    this.beforeChild(this.firstUnread, this.divider);
+    void this.scrollable.scrollIntoView(this.divider).then(() => {
+      this.addListener('scroll', this.handleScroll, { once: true });
+    });
   }
 
-  private hideDivider(): void {
-    this.divider.node.remove();
-    this.removeListener('click', this.processUnreadMessages);
-    this.removeListener('scroll', this.processUnreadMessages);
-    this.removeListener('wheel', this.processUnreadMessages);
+  private resetUnread(): void {
+    this.firstUnread = null;
+    this.removeListener('scroll', this.handleScroll);
+    this.removeChild(this.divider);
   }
 
-  private addDividerLogicListeners = (): void => {
-    this.addListener('click', this.processUnreadMessages, { once: true });
-    this.addListener('scroll', this.processUnreadMessages, { once: true });
-    this.addListener('wheel', this.processUnreadMessages, { once: true });
+  private handleScroll = (): void => {
+    if (this.firstUnread) {
+      this.processUnreadMessages();
+    }
   };
+
+  private addClickHandler(): void {
+    this.addListener('click', () => {
+      if (this.firstUnread) {
+        this.removeListener('scroll', this.handleScroll);
+        this.processUnreadMessages();
+      }
+    });
+  }
+
+  private addWheelHandler(): void {
+    this.addListener(
+      'wheel',
+      () => {
+        if (this.firstUnread) {
+          this.removeListener('scroll', this.handleScroll);
+          this.processUnreadMessages();
+        }
+      },
+      { passive: true }
+    );
+  }
 
   private processUnreadMessages = (): void => {
     void this.markMessagesAsRead().then(() => {
-      this.hideDivider();
-      this.firstUnread = null;
+      this.resetUnread();
     });
   };
 
@@ -160,8 +185,7 @@ export class MessageList extends Element<HTMLDivElement> {
     this.messagesMap.delete(id);
 
     if (!this.messagesMap.size) {
-      this.hideDivider();
-      this.firstUnread = null;
+      this.resetUnread();
     }
   };
 
@@ -220,6 +244,8 @@ export class MessageList extends Element<HTMLDivElement> {
   }
 
   private init(): void {
+    this.addWheelHandler();
+    this.addClickHandler();
     this.addMessageDeleteHandler();
   }
 }

@@ -3,7 +3,7 @@ import type { Element } from '../../base/element.ts';
 export class Scrollable {
   constructor(private target: Element) {}
 
-  public async scrollIntoView(target: Element, scrollStartTimeout: number = 10): Promise<void> {
+  public async scrollIntoView(target: Element, scrollStartTimeout: number = 50): Promise<void> {
     target.node.scrollIntoView();
     try {
       await this.waitForScrollStart(scrollStartTimeout);
