@@ -50,30 +50,38 @@ export class LoginSection extends Element {
     });
   }
 
-  private addLoginButtonClickHandler(): void {
+  private login(): void {
     const { loginInput, passwordInput } = this;
+    this.sessionManager
+      .login(loginInput.node.value, passwordInput.node.value)
+      .then((success) => {
+        if (success) {
+          this.router.navigate(Pathname.Chat);
+        }
+      })
+      .catch((error: unknown) => {
+        if (isError(error)) {
+          showModalMessage(error.message, {
+            buttonsVisibility: 'ok',
+            parent: this,
+          });
+        }
+      });
+  }
+
+  private validateInputs(): boolean {
+    const { loginInput, passwordInput } = this;
+    return (
+      reportValidity(loginInput, LOGIN_VALIDITY_MESSAGE) &&
+      reportValidity(passwordInput, PASSWORD_VALIDITY_MESSAGE)
+    );
+  }
+
+  private addLoginButtonClickHandler(): void {
     this.loginButton.onClick = (): void => {
-      if (
-        !reportValidity(loginInput, LOGIN_VALIDITY_MESSAGE) ||
-        !reportValidity(passwordInput, PASSWORD_VALIDITY_MESSAGE)
-      ) {
-        return;
+      if (this.validateInputs()) {
+        this.login();
       }
-      this.sessionManager
-        .login(loginInput.node.value, passwordInput.node.value)
-        .then((success) => {
-          if (success) {
-            this.router.navigate(Pathname.Chat);
-          }
-        })
-        .catch((error: unknown) => {
-          if (isError(error)) {
-            showModalMessage(error.message, {
-              buttonsVisibility: 'ok',
-              parent: this,
-            });
-          }
-        });
     };
   }
 
@@ -89,7 +97,6 @@ export class LoginSection extends Element {
   private addFormSubmitHandler(): void {
     this.formWrapper.addListener('submit', (event: Event) => {
       event.preventDefault();
-      console.debug(event);
     });
   }
 
