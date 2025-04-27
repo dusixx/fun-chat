@@ -61,9 +61,9 @@ export class BaseElement<T extends HTMLElement = HTMLElement> {
     targetElement.node.before(...elements.map((item) => item.node));
   }
 
-  public setAttribute(attributes: Record<string, string>): void {
+  public setAttribute(attributes: Record<string, PropertyKey | boolean>): void {
     Object.entries(attributes).forEach(([name, value]) => {
-      this.node.setAttribute(name, value);
+      this.node.setAttribute(name, String(value));
     });
   }
 
@@ -90,13 +90,6 @@ export class BaseElement<T extends HTMLElement = HTMLElement> {
   public removeChild(reference: BaseElement): void {
     this.children = this.children.filter((item) => item !== reference);
     reference.node.remove();
-  }
-
-  public destroy(): void {
-    this.children.forEach((child) => {
-      child.destroy();
-    });
-    this.remove();
   }
 
   public remove(): void {
