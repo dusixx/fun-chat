@@ -131,26 +131,12 @@ $header-height: 35px;
   background-color: transparent;
 }
 
-.open-emoji-list {
-  @extend %btn-primary;
-
+.emoji-list-position {
   position: absolute;
   top: 50%;
-  right: 40px;
+  right: 50px;
   transform: translateY(-50%);
-
-  display: none;
-
-  aspect-ratio: 1;
-  height: 40px;
-  padding: 0;
-
-  background-color: transparent;
 }
-
-// .emoji-wrapper{
-//   position:
-// }
 
 .logout {
   @extend %btn-primary;
@@ -168,12 +154,6 @@ $header-height: 35px;
   aspect-ratio: 1;
   width: 25px;
   fill: var(--color-btn-bg);
-}
-
-.icon-smile {
-  aspect-ratio: 1;
-  width: 20px;
-  fill: rgb(128 128 128 / 70%);
 }
 
 .header {

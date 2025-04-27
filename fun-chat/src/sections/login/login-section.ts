@@ -1,7 +1,7 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
 import { showModalMessage } from '../../components/modal/utils/show-modal-message.ts';
-import { InputType, KeyboardEventKey } from '../../constants/index.ts';
+import { EventType, InputType, KeyboardEventKey } from '../../constants/index.ts';
 import type { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
 import { isKeyPressed } from '../../utils/misc.ts';
@@ -74,15 +74,21 @@ export class LoginSection extends Element {
     };
   }
 
-  private addDocumentKeydownHandler(): void {
-    document.addEventListener('keydown', (event: Event) => {
-      if (event.target !== this.loginInput.node && event.target !== this.passwordInput.node) {
-        return;
-      }
-      if (isKeyPressed(KeyboardEventKey.Enter, event)) {
-        event.preventDefault();
-        this.loginButton.node.click();
-      }
+  private handleDocumentKeydown = (event: Event): void => {
+    if (isKeyPressed(KeyboardEventKey.Enter, event)) {
+      event.preventDefault();
+      this.loginButton.node.click();
+    }
+  };
+
+  private removeDocumentKeydownHandler = (): void => {
+    document.removeEventListener('keydown', this.handleDocumentKeydown);
+  };
+
+  private addDocumentEventHandlers(): void {
+    document.addEventListener('keydown', this.handleDocumentKeydown);
+    document.addEventListener(EventType.BeforeContentChange, this.removeDocumentKeydownHandler, {
+      once: true,
     });
   }
 
@@ -96,8 +102,8 @@ export class LoginSection extends Element {
   }
 
   private init(): void {
+    this.addDocumentEventHandlers();
     this.addShowPasswordInputChangeHandler();
-    this.addDocumentKeydownHandler();
     this.addLoginButtonClickHandler();
     this.addLoginInputHandler();
     this.addPasswordInputHandler();

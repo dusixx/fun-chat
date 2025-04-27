@@ -4,7 +4,7 @@ import { div, input, span, textArea } from '../../../components/base/tags.ts';
 import type { ChatSectionView, LeftSideView, RightSideView } from './types.ts';
 
 import { svg } from '../../../components/base/svg-element.ts';
-// import { EmojiList } from '../../../components/emoji-list/emoji-list.ts';
+import { EmojiList } from '../../../components/emoji-list/emoji-list.ts';
 import { MessageList } from '../../../components/message-list/message-list.ts';
 import { UserList } from '../../../components/user-list/user-list.ts';
 import { Icon } from '../../../constants/index.ts';
@@ -13,7 +13,6 @@ import styles from '../chat-section.module.scss';
 const FILTER_PLACEHOLDER = 'filter...';
 const MESSAGE_PLACEHOLDER = 'your message...';
 const ICON_SEND_PATH = './icons-3.svg#icon-send';
-const ICON_SMILE_PATH = './icons-3.svg#icon-smile';
 const ICON_LOGOUT_PATH = './icons-3.svg#icon-logout';
 const LOGOUT_BTN_TITLE = 'logout';
 const SEND_BTN_TITLE = 'send message';
@@ -59,18 +58,14 @@ const createRightSideView = (): RightSideView => {
     className: styles.messageInput,
     placeholder: MESSAGE_PLACEHOLDER,
   });
-  // const emojiList = new EmojiList();
+  const emojiList = new EmojiList();
+  emojiList.toggleClass(styles.emojiListPosition, true);
 
   const iconSend = svg({ className: styles.iconSend }, { href: ICON_SEND_PATH });
   const sendMessage = new Button({ className: styles.sendMessage, title: SEND_BTN_TITLE });
   sendMessage.node.append(iconSend.node);
 
-  const iconSmile = svg({ className: styles.iconSmile }, { href: ICON_SMILE_PATH });
-  const openEmojiList = new Button({ className: styles.openEmojiList, title: SEND_BTN_TITLE });
-  // const emojiWrapper = div({}, emojiList, openEmojiList);
-  openEmojiList.node.append(iconSmile.node);
-
-  messageInputWrapper.append(messageInput, openEmojiList, sendMessage);
+  messageInputWrapper.append(messageInput, emojiList, sendMessage);
 
   rightSideWrapper.append(header, messageList, messageInputWrapper);
 
@@ -83,7 +78,7 @@ const createRightSideView = (): RightSideView => {
     messageList,
     messageInput,
     sendMessage,
-    openEmojiList,
+    emojiList,
   };
 };
 
@@ -98,7 +93,7 @@ export const createView = (): ChatSectionView => {
     logoutButton,
     currentUser,
     ownLogin,
-    openEmojiList,
+    emojiList,
   } = createRightSideView();
 
   const innerWrapper = div({ className: styles.innerWrapper }, leftSideWrapper, rightSideWrapper);
@@ -116,6 +111,6 @@ export const createView = (): ChatSectionView => {
     messageList,
     messageInput,
     sendMessage,
-    openEmojiList,
+    emojiList,
   };
 };

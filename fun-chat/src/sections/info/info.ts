@@ -5,9 +5,12 @@ import { Pathname } from '../main/routes.ts';
 
 import styles from './info.module.scss';
 
-type Props = { imagePath: string; html: string };
+type Props = {
+  imagePath: string;
+  html: string;
+};
 
-const IMAGE_SIZE = 50;
+const IMAGE_SIZE = 40;
 
 export class InfoSection extends Element {
   constructor(router: Router, { imagePath, html }: Props) {

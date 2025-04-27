@@ -1,5 +1,6 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
+import type { EmojiList } from '../../components/emoji-list/emoji-list.ts';
 // import { EmojiList } from '../../components/emoji-list/emoji-list.ts';
 import type { MessageList } from '../../components/message-list/message-list.ts';
 import type { Message } from '../../components/message/message.ts';
@@ -18,6 +19,10 @@ const isValidMessage = (text: string): boolean => {
   return text.trim().length !== 0;
 };
 
+const CSSVAR_MESSAGE_LIST_EMPTY = '--empty-message-list-text';
+const MESSAGE_LIST_NO_MESSAGES_TEXT = `"there are no messages here yet"`;
+const MESSAGE_LIST_NO_USER_TEXT = `"pick someone to start a conversation"`;
+
 export class ChatSection extends Element {
   private sessionManager: SessionManager = SessionManager.getInstance();
 
@@ -31,7 +36,7 @@ export class ChatSection extends Element {
   private currentUser: ChatSectionView['currentUser'];
   private ownLogin: ChatSectionView['ownLogin'];
   private editedMessage: Message | null = null;
-  // private emojiList = new EmojiList();
+  private emojiList: EmojiList;
 
   constructor(private router: Router) {
     super({ tag: 'section' });
@@ -47,6 +52,7 @@ export class ChatSection extends Element {
       logoutButton,
       currentUser,
       ownLogin,
+      emojiList,
     } = createView();
 
     this.filterInput = filterInput;
@@ -58,8 +64,9 @@ export class ChatSection extends Element {
     this.logoutBtn = logoutButton;
     this.currentUser = currentUser;
     this.ownLogin = ownLogin;
+    this.emojiList = emojiList;
 
-    this.ownLogin.text = this.sessionManager.currentUser.login;
+    this.ownLogin.text = `${this.sessionManager.currentUser.login} (you)`;
 
     this.append(wrapper);
     this.init();
@@ -153,9 +160,15 @@ export class ChatSection extends Element {
     this.currentUser.append(userClone);
   }
 
+  private setMessageListStatusText(text: string): void {
+    this.messageList.node.style.setProperty(CSSVAR_MESSAGE_LIST_EMPTY, text);
+  }
+
   private addUserListSelectHandler(): void {
     const { userList, messageList } = this;
     userList.onSelect = (currentUser: User): void => {
+      this.emojiList.disable = false;
+      this.setMessageListStatusText(MESSAGE_LIST_NO_MESSAGES_TEXT);
       messageList.update(currentUser);
       this.messageInput.node.disabled = false;
       this.updateHeaderCurrentUser(currentUser);
@@ -195,18 +208,34 @@ export class ChatSection extends Element {
     this.editedMessage = null;
   }
 
-  private addDocumentKeydownHandler(): void {
-    document.addEventListener('keydown', (event: Event) => {
-      if (event.target !== this.messageInput.node) {
-        return;
+  private handleDocumentKeydown = (event: Event): void => {
+    if (event.target !== this.messageInput.node) {
+      return;
+    }
+    if (isKeyPressed(KeyboardEventKey.Escape, event)) {
+      this.handleEscapeKeydown();
+    } else if (isKeyPressed(KeyboardEventKey.Enter, event)) {
+      event.preventDefault();
+      this.handleSendMessageClick();
+    }
+  };
+
+  private removeDocumentKeydownHandler = (): void => {
+    document.removeEventListener('keydown', this.handleDocumentKeydown);
+  };
+
+  private addDocumentEventHandlers(): void {
+    document.addEventListener('keydown', this.handleDocumentKeydown);
+    document.addEventListener(
+      EventType.BeforeContentChange,
+      () => {
+        this.removeDocumentKeydownHandler();
+        this.messageList.reset();
+      },
+      {
+        once: true,
       }
-      if (isKeyPressed(KeyboardEventKey.Escape, event)) {
-        this.handleEscapeKeydown();
-      } else if (isKeyPressed(KeyboardEventKey.Enter, event)) {
-        event.preventDefault();
-        this.handleSendMessageClick();
-      }
-    });
+    );
   }
 
   private addLogoutClickHandler(): void {
@@ -220,20 +249,39 @@ export class ChatSection extends Element {
     };
   }
 
-  private addBeforeContentChangeHandler(): void {
-    document.addEventListener(EventType.BeforeContentChange, () => {
-      this.messageList.clear();
-    });
+  private insertEmoji(text: string): void {
+    const { messageInput } = this;
+    const { node } = messageInput;
+
+    const start = node.selectionStart;
+    const end = node.selectionEnd;
+    const before = node.value.substring(0, start);
+    const after = node.value.substring(end, node.value.length);
+
+    node.value = `${before}${text}${after}`;
+    node.selectionStart = node.selectionEnd = start + text.length;
+    node.focus();
+  }
+
+  private addEmojiListClickHandler(): void {
+    const { messageInput } = this;
+    this.emojiList.onClick = (emoji: string): void => {
+      this.insertEmoji(emoji);
+      this.sendMessageBtn.disabled = messageInput.node.value.length === 0;
+    };
   }
 
   private init(): void {
     this.sendMessageBtn.disabled = true;
     this.messageInput.node.disabled = true;
+    this.emojiList.disable = true;
 
-    this.addBeforeContentChangeHandler();
+    this.setMessageListStatusText(MESSAGE_LIST_NO_USER_TEXT);
+
+    this.addEmojiListClickHandler();
+    this.addDocumentEventHandlers();
     this.addMessageDeleteHandler();
     this.addLogoutClickHandler();
-    this.addDocumentKeydownHandler();
     this.addMessageEditHandler();
     this.addFilterInputHandler();
     this.addSendMessageClickHandler();
