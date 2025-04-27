@@ -4,7 +4,6 @@ import type {
   MessageActionResponse,
   MessageSendResponse,
   UserMessageInfo,
-  UserMessageStatus,
 } from '../../services/session-manager/types/message/message.ts';
 import {
   isMessageActionResponse,
@@ -21,19 +20,14 @@ import { createView } from './utils/create-view.ts';
 import type { ExternalAuthResponse } from '../../services/session-manager/types/auth/auth.ts';
 import { isExternalAuthResponse } from '../../services/session-manager/types/auth/type-guards.ts';
 import type { UserList } from '../user-list/user-list.ts';
+import type {
+  OnMessageActionHandler,
+  OnMessageDeletedHandler,
+  OnMessageEditedHandler,
+  OnMessageRecievedHandler,
+} from './types.ts';
+
 import styles from './user.module.scss';
-
-type OnMessageActionHandler =
-  | ((messageId: string, status: Partial<UserMessageStatus>) => void)
-  | null;
-
-type OnMessageEditedHandler =
-  | ((messageId: string, text: string, status: Partial<UserMessageStatus>) => void)
-  | null;
-
-type OnMessageRecievedHandler = ((messageInfo: UserMessageInfo) => void) | null;
-
-type OnMessageDeletedHandler = ((messageId: string) => void) | null;
 
 export class User extends Element<HTMLDivElement> {
   public onMessageDeliviered: OnMessageActionHandler = null;
@@ -55,7 +49,7 @@ export class User extends Element<HTMLDivElement> {
 
   constructor(
     { login, isLogined }: UserData,
-    private _parent: UserList
+    private _parentUserList: UserList
   ) {
     super({ className: styles.userWrapper });
 
@@ -77,8 +71,8 @@ export class User extends Element<HTMLDivElement> {
     this.init();
   }
 
-  public get parent(): UserList {
-    return this._parent;
+  public get parentUserList(): UserList {
+    return this._parentUserList;
   }
 
   public get messageHistory(): UserMessageInfo[] {
@@ -205,10 +199,8 @@ export class User extends Element<HTMLDivElement> {
     if (message.from !== this.login || message.to !== this.sessionManager.currentUser.login) {
       return;
     }
-    // console.debug(this.parent.currentUser, '---', this);
-
     this._messageHistory.push(message);
-    if (this.parent.currentUser !== this) {
+    if (this.parentUserList.currentUser !== this || this.unreadCount > 0) {
       this.unreadCount += 1;
     }
     this.onMessageRecieved?.(message);
