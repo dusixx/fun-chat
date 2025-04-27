@@ -1,6 +1,6 @@
 /* eslint-disable max-lines-per-function */
 import { Button } from '../../../components/base/button.ts';
-import { div, input, label } from '../../../components/base/tags.ts';
+import { div, form, input, label } from '../../../components/base/tags.ts';
 import { InputType } from '../../../constants/index.ts';
 
 import styles from '../login-section.module.scss';
@@ -18,6 +18,8 @@ const PASSWORD_PLACEHOLDER = 'password';
 const LOGIN_BTN_TEXT = 'login';
 const SHOW_PASSWORD_INPUT_ID = 'show-password-id';
 const SHOW_PASSWORD_LABEL_TEXT = 'Show password';
+const PASSWORD_AUTOCOMPLETE = 'current-password';
+const LOGIN_AUTOCOMPLETE = 'username';
 
 export const createView = (): {
   wrapper: ReturnType<typeof div>;
@@ -25,8 +27,9 @@ export const createView = (): {
   passwordInput: ReturnType<typeof input>;
   showPasswordInput: ReturnType<typeof input>;
   loginButton: Button;
+  formWrapper: ReturnType<typeof form>;
 } => {
-  const formWrapper = div({ className: styles.formWrapper });
+  const formWrapper = form({ className: styles.formWrapper });
   const wrapper = div({ className: styles.wrapper }, formWrapper);
 
   const loginInput = input({
@@ -36,6 +39,7 @@ export const createView = (): {
     maxLength: LOGIN_MAX_LEN,
     minLength: LOGIN_MIN_LEN,
     required: true,
+    autocomplete: LOGIN_AUTOCOMPLETE,
   });
   const passwordInput = input({
     className: styles.input,
@@ -45,8 +49,13 @@ export const createView = (): {
     maxLength: PASSWORD_MAX_LEN,
     minLength: PASSWORD_MIN_LEN,
     required: true,
+    autocomplete: PASSWORD_AUTOCOMPLETE,
   });
-  const loginButton = new Button({ className: styles.loginButton, text: LOGIN_BTN_TEXT });
+  const loginButton = new Button({
+    className: styles.loginButton,
+    text: LOGIN_BTN_TEXT,
+    type: 'submit',
+  });
 
   const showPasswordInput = input({
     type: InputType.Checkbox,
@@ -76,5 +85,6 @@ export const createView = (): {
     loginButton,
     wrapper,
     showPasswordInput,
+    formWrapper,
   };
 };

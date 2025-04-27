@@ -1,10 +1,9 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
 import { showModalMessage } from '../../components/modal/utils/show-modal-message.ts';
-import { EventType, InputType, KeyboardEventKey } from '../../constants/index.ts';
+import { InputType } from '../../constants/index.ts';
 import type { Router } from '../../router/router.ts';
 import { SessionManager } from '../../services/session-manager/session-manager.ts';
-import { isKeyPressed } from '../../utils/misc.ts';
 import { isError } from '../../utils/type-guards.ts';
 import { Pathname } from '../main/routes.ts';
 import { createView } from './utils/create-view.ts';
@@ -21,15 +20,19 @@ export class LoginSection extends Element {
   private passwordInput: Element<HTMLInputElement>;
   private showPasswordInput: Element<HTMLInputElement>;
   private loginButton: Button;
+  private formWrapper: Element<HTMLFormElement>;
 
   constructor(private router: Router) {
     super({ tag: 'section' });
 
-    const { wrapper, loginButton, loginInput, passwordInput, showPasswordInput } = createView();
+    const { wrapper, loginButton, loginInput, passwordInput, showPasswordInput, formWrapper } =
+      createView();
+
     this.loginInput = loginInput;
     this.passwordInput = passwordInput;
     this.loginButton = loginButton;
     this.showPasswordInput = showPasswordInput;
+    this.formWrapper = formWrapper;
 
     this.append(wrapper);
     this.init();
@@ -74,24 +77,6 @@ export class LoginSection extends Element {
     };
   }
 
-  private handleDocumentKeydown = (event: Event): void => {
-    if (isKeyPressed(KeyboardEventKey.Enter, event)) {
-      event.preventDefault();
-      this.loginButton.node.click();
-    }
-  };
-
-  private removeDocumentKeydownHandler = (): void => {
-    document.removeEventListener('keydown', this.handleDocumentKeydown);
-  };
-
-  private addDocumentEventHandlers(): void {
-    document.addEventListener('keydown', this.handleDocumentKeydown);
-    document.addEventListener(EventType.BeforeContentChange, this.removeDocumentKeydownHandler, {
-      once: true,
-    });
-  }
-
   private addShowPasswordInputChangeHandler(): void {
     const { showPasswordInput, passwordInput } = this;
     showPasswordInput.addListener('change', () => {
@@ -101,8 +86,15 @@ export class LoginSection extends Element {
     });
   }
 
+  private addFormSubmitHandler(): void {
+    this.formWrapper.addListener('submit', (event: Event) => {
+      event.preventDefault();
+      console.debug(event);
+    });
+  }
+
   private init(): void {
-    this.addDocumentEventHandlers();
+    this.addFormSubmitHandler();
     this.addShowPasswordInputChangeHandler();
     this.addLoginButtonClickHandler();
     this.addLoginInputHandler();

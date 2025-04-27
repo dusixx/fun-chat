@@ -94,3 +94,10 @@ export const img = (
 ): Element<HTMLImageElement> => {
   return new Element<HTMLImageElement>({ tag: 'img', ...props }, ...children);
 };
+
+export const form = (
+  props?: Props<HTMLFormElement>,
+  ...children: Element[]
+): Element<HTMLFormElement> => {
+  return new Element<HTMLFormElement>({ tag: 'form', ...props }, ...children);
+};
