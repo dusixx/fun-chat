@@ -62,6 +62,16 @@ export enum Icon {
   ExclamationMark = '❗',
 }
 
+export const EMOJI_LIST = [
+  ...`
+  😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘
+  😚😙😏😋😛😜🤪😝🤑🤗🤭🤫🤔🤤🤠🥳
+  😎🤓🧐😈👿💀💩🤡👹👺👻👽👾🤖😺😸
+  😹😻😼😽🙀😿😾🙈🙉🙊👋👀👍👎✊👊🤛
+  🤜👏🙌👐🤲🤝🙏💅🤳💪🦾🦿🦵🦶👂🦻👃🧠
+  `,
+].filter((char) => !/^[\s]*$/.test(char));
+
 export enum Visibility {
   Visible = 'visible',
   Hidden = 'hidden',
