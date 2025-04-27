@@ -66,18 +66,17 @@ export class MessageList extends Element<HTMLDivElement> {
     this.scrollToLastMessage();
   }
 
-  public appendNewMessage = (messageInfo: UserMessageInfo, autoscroll: boolean = true): void => {
+  public appendMessage = (messageInfo: UserMessageInfo, forceAutoscroll: boolean = false): void => {
     const message = new Message(messageInfo);
     this.messagesMap.set(message.id, message);
     message.toggleClass(styles.listItem, true);
 
     this.append(message);
-    if (this.haveUnread) {
+
+    if (this.haveUnread && !forceAutoscroll) {
       return;
     }
-    if (autoscroll) {
-      message.node.scrollIntoView();
-    }
+    message.node.scrollIntoView();
     this.processUnreadMessages();
   };
 
@@ -208,8 +207,10 @@ export class MessageList extends Element<HTMLDivElement> {
 
   private handleMessageRecieved = (messageInfo: UserMessageInfo): void => {
     if (messageInfo.from === this.currentUser?.login) {
-      this.appendNewMessage(messageInfo);
-      void this.sessionManager.markMessageAsRead(messageInfo.id);
+      this.appendMessage(messageInfo, !this.haveUnread);
+      if (!this.haveUnread) {
+        void this.sessionManager.markMessageAsRead(messageInfo.id);
+      }
     }
   };
 

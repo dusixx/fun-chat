@@ -84,7 +84,7 @@ export class ChatSection extends Element {
       })
       .then((messageInfo) => {
         messageList.currentUser?.messageHistory.push(messageInfo);
-        messageList.appendNewMessage(messageInfo, true);
+        messageList.appendMessage(messageInfo, true);
         messageInput.node.value = '';
       })
       .catch(console.debug);
