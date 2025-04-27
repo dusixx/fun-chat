@@ -39,7 +39,6 @@ const createLeftSideView = (): LeftSideView => {
 
 const createRightSideView = (): RightSideView => {
   const rightSideWrapper = div({ className: styles.rightSide });
-
   const currentUser = div({ className: styles.headerCurrent });
   const ownLogin = span({ className: styles.headerOwn });
 
@@ -48,17 +47,16 @@ const createRightSideView = (): RightSideView => {
   logoutButton.node.append(logoutIcon.node);
 
   const headerGroup = div({ className: styles.headerGroup }, ownLogin, logoutButton);
-
   const header = div({ className: styles.header }, currentUser, headerGroup);
 
   const messageList = new MessageList();
-
   const messageInputWrapper = div({ className: styles.messageInputWrapper });
+
   const messageInput = textArea({
     className: styles.messageInput,
     placeholder: MESSAGE_PLACEHOLDER,
   });
-  const emojiList = new EmojiList();
+  const emojiList = new EmojiList(messageInput);
   emojiList.toggleClass(styles.emojiListPosition, true);
 
   const iconSend = svg({ className: styles.iconSend }, { href: ICON_SEND_PATH });
@@ -66,7 +64,6 @@ const createRightSideView = (): RightSideView => {
   sendMessage.node.append(iconSend.node);
 
   messageInputWrapper.append(messageInput, emojiList, sendMessage);
-
   rightSideWrapper.append(header, messageList, messageInputWrapper);
 
   return {

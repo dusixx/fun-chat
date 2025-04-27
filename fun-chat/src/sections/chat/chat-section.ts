@@ -248,24 +248,9 @@ export class ChatSection extends Element {
     };
   }
 
-  private insertEmoji(text: string): void {
-    const { messageInput } = this;
-    const { node } = messageInput;
-
-    const start = node.selectionStart;
-    const end = node.selectionEnd;
-    const before = node.value.substring(0, start);
-    const after = node.value.substring(end, node.value.length);
-
-    node.value = `${before}${text}${after}`;
-    node.selectionStart = node.selectionEnd = start + text.length;
-    node.focus();
-  }
-
   private addEmojiListClickHandler(): void {
     const { messageInput } = this;
-    this.emojiList.onClick = (emoji: string): void => {
-      this.insertEmoji(emoji);
+    this.emojiList.onClick = (): void => {
       this.sendMessageBtn.disabled = messageInput.node.value.length === 0;
     };
   }
