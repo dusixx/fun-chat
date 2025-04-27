@@ -31,7 +31,10 @@
 
   display: block;
 
-  font-size: 13px;
+  width: 100%;
+
+  font-size: 12px;
+  text-align: center;
 
   opacity: 0.5;
 }
@@ -50,7 +53,7 @@
 
 .list-item:hover,
 :focus-visible {
-  background-color: rgb(225 225 225);
+  background-color: rgb(232 232 232);
 }
 
 .selected {

@@ -12,6 +12,8 @@ import styles from './user-list.module.scss';
 
 type OnSelectHandler = ((user: User) => void) | null;
 
+type UserPosition = 'first' | 'last';
+
 export class UserList extends Element<HTMLDivElement> {
   public onSelect: OnSelectHandler = null;
   private _currentUser: User | null = null;
@@ -22,7 +24,6 @@ export class UserList extends Element<HTMLDivElement> {
     super({ className: styles.list });
 
     void this.getUsers().then(this.updateList).catch(console.debug);
-
     this.init();
   }
 
@@ -92,28 +93,37 @@ export class UserList extends Element<HTMLDivElement> {
     });
   }
 
+  private insertUser(user: User, position: UserPosition): void {
+    if (!this.children.length) {
+      this.append(user);
+      return;
+    }
+    if (position === 'first') {
+      this.beforeChild(this.children[0], user);
+    } else {
+      this.afterChild(this.children[this.children.length - 1], user);
+    }
+  }
+
   private addNewUser(userData: UserData): void {
     const user = new User(userData, this);
     user.toggleClass(styles.listItem, true);
     this.usersMap.set(userData.login, user);
-
-    if (this.children.length) {
-      this.beforeChild(this.children[0], user);
-    } else {
-      this.append(user);
-    }
+    this.insertUser(user, 'first');
   }
 
   private handleUserExternalAuth(data: ExternalAuthResponse): void {
     const { user } = data.payload;
     const foundUser = this.usersMap.get(user.login);
+
     if (!foundUser) {
-      // login new
       this.addNewUser(user);
-    } else if (data.type === RequestType.UserExternalLogin && this.children.length) {
-      this.beforeChild(this.children[0], foundUser);
-    } else if (data.type === RequestType.UserExternalLogout && this.children.length) {
-      this.afterChild(this.children[this.children.length - 1], foundUser);
+      return;
+    }
+    if (data.type === RequestType.UserExternalLogin) {
+      this.insertUser(foundUser, 'first');
+    } else {
+      this.insertUser(foundUser, 'last');
     }
   }
 
