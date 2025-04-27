@@ -1,0 +1,74 @@
+.emoji-list {
+  position: absolute;
+}
+
+.list {
+  scrollbar-width: thin;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -100%);
+
+  overflow-y: auto;
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  width: 140px;
+  height: 180px;
+  padding: 6px;
+  border: 1px solid rgb(226 226 226);
+  border-radius: var(--border-radius);
+
+  background-color: white;
+}
+
+.open-btn {
+  @extend %btn-primary;
+
+  cursor: default;
+
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+
+  background-color: transparent;
+}
+
+.emoji-list[data-disabled='false']:hover,
+.emoji-list[data-disabled='false']:focus-visible {
+  .list {
+    display: flex;
+  }
+
+  .open-btn {
+    cursor: pointer;
+  }
+}
+
+.item {
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  aspect-ratio: 1;
+  width: 24px;
+  border-radius: 4px;
+
+  font-size: 16px;
+  text-align: center;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgb(128 128 128 / 20%);
+  }
+}
+
+.icon-smile {
+  aspect-ratio: 1;
+  width: 20px;
+  fill: rgb(128 128 128 / 70%);
+}
