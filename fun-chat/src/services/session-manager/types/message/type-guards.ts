@@ -3,9 +3,6 @@ import { hasOwnKeys } from '../../../../utils/type-guards.ts';
 import type {
   MessageActionResponse,
   MessageActionResponseStatus,
-  // MessageDeleteResponse,
-  // MessageEditResponse,
-  // MessageReadResponse,
   MessageSendResponse,
   MessagesHistoryResponse,
   UserMessageInfo,
@@ -64,15 +61,3 @@ export const isMessageActionResponse = <K extends MessageActionResponseStatus>(
     typeof v.payload.message.status[status] === 'boolean'
   );
 };
-
-// export const isMessageReadResponse = (v: unknown): v is MessageReadResponse => {
-//   return isMessageActionResponse(v, 'isReaded');
-// };
-
-// export const isMessageDeleteResponse = (v: unknown): v is MessageDeleteResponse => {
-//   return isMessageActionResponse(v, 'isDeleted');
-// };
-
-// export const isMessageEditResponse = (v: unknown): v is MessageEditResponse => {
-//   return isMessageActionResponse(v, 'isEdited') && typeof v.payload.message.text === 'string';
-// };

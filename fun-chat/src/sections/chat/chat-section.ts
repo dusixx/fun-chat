@@ -1,7 +1,6 @@
 import type { Button } from '../../components/base/button.ts';
 import { Element } from '../../components/base/element.ts';
 import type { EmojiList } from '../../components/emoji-list/emoji-list.ts';
-// import { EmojiList } from '../../components/emoji-list/emoji-list.ts';
 import type { MessageList } from '../../components/message-list/message-list.ts';
 import type { Message } from '../../components/message/message.ts';
 import type { UserList } from '../../components/user-list/user-list.ts';

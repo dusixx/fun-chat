@@ -4,6 +4,9 @@ import { svg } from '../../base/svg-element.ts';
 
 import styles from '../emoji-list.module.scss';
 
+const ICON_SMILE_PATH = './icons-3.svg#icon-smile2';
+const EMOJI_LIST_BTN_TITLE = 'emoji list';
+
 const EMOJI_LIST = [
   ...`
   😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘
@@ -13,9 +16,6 @@ const EMOJI_LIST = [
   🤜👏🙌👐🤲🤝🙏💅🤳💪🦾🦿🦵🦶👂🦻👃🧠
   `,
 ].filter((char) => !/^[\s]*$/.test(char));
-
-const ICON_SMILE_PATH = './icons-3.svg#icon-smile2';
-const EMOJI_LIST_BTN_TITLE = 'emoji list';
 
 export const createView = (): {
   openEmojiList: Button;

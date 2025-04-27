@@ -1,4 +1,3 @@
-// import { Button } from '../../base/button.ts';
 import { Button } from '../../base/button.ts';
 import { svg } from '../../base/svg-element.ts';
 import { div, pre, span } from '../../base/tags.ts';
