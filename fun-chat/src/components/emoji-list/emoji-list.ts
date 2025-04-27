@@ -31,7 +31,7 @@ export class EmojiList extends Element<HTMLDivElement> {
 
   private addListClickHandler(): void {
     this.list.addListener('click', ({ target }: Event) => {
-      if (isHTMLElement(target) && target.classList.contains(styles.item)) {
+      if (isHTMLElement(target) && target.closest(`.${styles.item}`)) {
         this.onClick?.(target.textContent ?? '');
       }
     });
