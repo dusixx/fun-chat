@@ -33,7 +33,7 @@ export class MessageList extends Element<HTMLDivElement> {
     return this._currentUser;
   }
 
-  public get hasUnread(): boolean {
+  public get haveUnread(): boolean {
     return this.firstUnread !== null;
   }
 
@@ -72,7 +72,7 @@ export class MessageList extends Element<HTMLDivElement> {
     message.toggleClass(styles.listItem, true);
 
     this.append(message);
-    if (this.hasUnread) {
+    if (this.haveUnread) {
       return;
     }
     if (autoscroll) {
