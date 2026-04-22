@@ -1,4 +1,29 @@
 import { EventName, isStringMessageEvent, JSONParse, RequestType } from '@common';
+import type {
+  ActiveUsersRequest,
+  InactiveUsersRequest,
+  LoginRequest,
+  LogoutRequest,
+  MessageActionResponseStatus,
+  MessageDeleteRequest,
+  MessageEditRequest,
+  MessageReadRequest,
+  MessageSendRequest,
+  MessagesHistoryRequest,
+  UserData,
+  UserMessage,
+  UserMessageInfo,
+  UserStatus,
+} from '@services';
+import {
+  isErrorResponse,
+  isLoginResponse,
+  isLogoutResponse,
+  isMessageActionResponse,
+  isMessageSendResponse,
+  isMessagesHistoryResponse,
+  isUsersResponse,
+} from '@services';
 import { Socket } from '../socket.ts';
 import { BASE_URL } from './session-manager.constants.ts';
 import type { UserCredentials } from './session-manager.utils.ts';
@@ -8,31 +33,6 @@ import {
   setCurrentUserToStorage,
   UnknownDataFormatError,
 } from './session-manager.utils.ts';
-import type { LoginRequest, LogoutRequest } from './types/auth/auth.ts';
-import { isLoginResponse, isLogoutResponse } from './types/auth/type-guards.ts';
-import { isErrorResponse } from './types/error/type-guards.ts';
-import type {
-  MessageActionResponseStatus,
-  MessageDeleteRequest,
-  MessageEditRequest,
-  MessageReadRequest,
-  MessageSendRequest,
-  MessagesHistoryRequest,
-  UserMessage,
-  UserMessageInfo,
-} from './types/message/message.ts';
-import {
-  isMessageActionResponse,
-  isMessageSendResponse,
-  isMessagesHistoryResponse,
-} from './types/message/type-guards.ts';
-import { isUsersResponse } from './types/user/type-guards.ts';
-import type {
-  ActiveUsersRequest,
-  InactiveUsersRequest,
-  UserData,
-  UserStatus,
-} from './types/user/user.ts';
 
 export class SessionManager extends EventTarget {
   private static instance: SessionManager = new SessionManager();
