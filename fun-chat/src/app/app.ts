@@ -1,8 +1,7 @@
-import { FooterSection } from '../sections/footer/footer.ts';
-import { HeaderSection, MainSection } from '../sections/index.ts';
+import { Footer, Header, Main } from '@components';
 
-const mainSection = new MainSection();
-const header = new HeaderSection(mainSection.router);
-const footer = new FooterSection();
+const footer = new Footer();
+const main = new Main();
+const header = new Header(main.router);
 
-document.body.append(header.node, mainSection.node, footer.node);
+document.body.append(header.node, main.node, footer.node);

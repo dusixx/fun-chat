@@ -1,39 +1,33 @@
-import { EventType, Visibility } from '../../constants/index.ts';
-import { SessionManager } from '../../services/session-manager/session-manager.ts';
+import { EventName, getRndColorMixCss, isStringMessageEvent, JSONParse, Visibility } from '@common';
+import type { span, UserList } from '@components';
+import { Element } from '@components';
 import type {
+  ExternalAuthResponse,
   MessageActionResponse,
   MessageSendResponse,
+  UserData,
   UserMessageInfo,
-} from '../../services/session-manager/types/message/message.ts';
+} from '@services';
 import {
+  isExternalAuthResponse,
   isMessageActionResponse,
   isMessageSendResponse,
-} from '../../services/session-manager/types/message/type-guards.ts';
-import type { UserData } from '../../services/session-manager/types/user/user.ts';
-import { getRndColorMixCss } from '../../utils/color.ts';
-import { JSONParse } from '../../utils/misc.ts';
-import { isStringMessageEvent } from '../../utils/type-guards.ts';
-import { Element } from '../base/element.ts';
-import type { span } from '../base/tags.ts';
-import { createView } from './utils/create-view.ts';
-
-import type { ExternalAuthResponse } from '../../services/session-manager/types/auth/auth.ts';
-import { isExternalAuthResponse } from '../../services/session-manager/types/auth/type-guards.ts';
-import type { UserList } from '../user-list/user-list.ts';
+  SessionManager,
+} from '@services';
+import { createView } from './create-view/create-view.ts';
+import styles from './user.module.scss';
 import type {
   OnMessageActionHandler,
   OnMessageDeletedHandler,
   OnMessageEditedHandler,
-  OnMessageRecievedHandler,
-} from './types.ts';
-
-import styles from './user.module.scss';
+  OnMessageReceivedHandler,
+} from './user.types.ts';
 
 export class User extends Element<HTMLDivElement> {
-  public onMessageDeliviered: OnMessageActionHandler = null;
+  public onMessageDelivered: OnMessageActionHandler = null;
   public onMessageReaded: OnMessageActionHandler = null;
   public onMessageEdited: OnMessageEditedHandler = null;
-  public onMessageRecieved: OnMessageRecievedHandler = null;
+  public onMessageReceived: OnMessageReceivedHandler = null;
   public onMessageDeleted: OnMessageDeletedHandler = null;
 
   private sessionManager: SessionManager = SessionManager.getInstance();
@@ -180,7 +174,7 @@ export class User extends Element<HTMLDivElement> {
     if (messageInfo) {
       messageInfo.status.isDelivered = message.status.isDelivered;
 
-      this.onMessageDeliviered?.(message.id, message.status);
+      this.onMessageDelivered?.(message.id, message.status);
     }
   }
 
@@ -194,7 +188,7 @@ export class User extends Element<HTMLDivElement> {
     }
   }
 
-  private handleMessageRecieve(data: MessageSendResponse): void {
+  private handleMessageReceive(data: MessageSendResponse): void {
     const { message } = data.payload;
     if (message.from !== this.login || message.to !== this.sessionManager.currentUser.login) {
       return;
@@ -203,19 +197,19 @@ export class User extends Element<HTMLDivElement> {
     if (this.parentUserList.currentUser !== this || this.unreadCount > 0) {
       this.unreadCount += 1;
     }
-    this.onMessageRecieved?.(message);
+    this.onMessageReceived?.(message);
   }
 
   private handleUserExternalAuth(data: ExternalAuthResponse): void {
     const { user } = data.payload;
     if (user.login === this.login) {
       this.isLogined = user.isLogined;
-      this.dispatchCustom(EventType.ExternalAuth);
+      this.dispatchCustom(EventName.ExternalAuth);
     }
   }
 
   private addSocketMessageHandler(): void {
-    this.sessionManager.addEventListener(EventType.SocketMessage, (event: Event) => {
+    this.sessionManager.addEventListener(EventName.SocketMessage, (event: Event) => {
       if (!isStringMessageEvent(event)) {
         return;
       }
@@ -238,7 +232,7 @@ export class User extends Element<HTMLDivElement> {
         return;
       }
       if (isMessageSendResponse(data)) {
-        this.handleMessageRecieve(data);
+        this.handleMessageReceive(data);
         return;
       }
       if (isExternalAuthResponse(data)) {
@@ -249,7 +243,7 @@ export class User extends Element<HTMLDivElement> {
 
   private addMouseClickHandler(): void {
     this.addListener('click', () => {
-      this.dispatch(EventType.ClickOnUser);
+      this.dispatch(EventName.ClickOnUser);
     });
   }
 

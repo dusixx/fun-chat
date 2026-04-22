@@ -1,5 +1,4 @@
-import { RequestType } from '../../../../constants/index.ts';
-import { hasOwnKeys } from '../../../../utils/type-guards.ts';
+import { hasOwnKeys, RequestType } from '@common';
 import type {
   ActiveUsersResponse,
   InactiveUsersResponse,

@@ -1,24 +1,25 @@
-import { EventType, RequestType, Visibility } from '../../constants/index.ts';
-import { SessionManager } from '../../services/session-manager/session-manager.ts';
-import type { ExternalAuthResponse } from '../../services/session-manager/types/auth/auth.ts';
-import { isExternalAuthResponse } from '../../services/session-manager/types/auth/type-guards.ts';
-import type { UserData } from '../../services/session-manager/types/user/user.ts';
-import { JSONParse } from '../../utils/misc.ts';
-import { isHTMLElement, isStringMessageEvent } from '../../utils/type-guards.ts';
-import { Element } from '../base/element.ts';
-import { User } from '../user/user.ts';
-
+import {
+  EventName,
+  isHTMLElement,
+  isStringMessageEvent,
+  JSONParse,
+  RequestType,
+  Visibility,
+} from '@common';
+import { Element, User } from '@components';
+import type { ExternalAuthResponse, UserData } from '@services';
+import { isExternalAuthResponse, SessionManager } from '@services';
 import styles from './user-list.module.scss';
 
 type OnSelectHandler = ((user: User) => void) | null;
-
 type UserPosition = 'first' | 'last';
+type UserLogin = string;
 
 export class UserList extends Element<HTMLDivElement> {
   public onSelect: OnSelectHandler = null;
   private _currentUser: User | null = null;
   private sessionManager: SessionManager = SessionManager.getInstance();
-  private usersMap: Map<string /* login */, User> = new Map();
+  private usersMap: Map<UserLogin, User> = new Map();
 
   constructor() {
     super({ className: styles.list });
@@ -62,7 +63,7 @@ export class UserList extends Element<HTMLDivElement> {
       user.toggleClass(styles.listItem, true);
       this.usersMap.set(user.login, user);
 
-      // udate history first and then append
+      // update history first and then append
       return user.updateMessageHistory().then(() => user);
     });
     void Promise.all(promises).then((items) => {
@@ -80,7 +81,7 @@ export class UserList extends Element<HTMLDivElement> {
   }
 
   private addClickOnUserHandler(): void {
-    this.addListener(EventType.ClickOnUser, ({ target }: Event) => {
+    this.addListener(EventName.ClickOnUser, ({ target }: Event) => {
       if (!isHTMLElement(target)) {
         return;
       }
@@ -128,7 +129,7 @@ export class UserList extends Element<HTMLDivElement> {
   }
 
   private addSocketMessageHandler(): void {
-    this.sessionManager.addEventListener(EventType.SocketMessage, (event: Event): void => {
+    this.sessionManager.addEventListener(EventName.SocketMessage, (event: Event): void => {
       if (!isStringMessageEvent(event)) {
         return;
       }

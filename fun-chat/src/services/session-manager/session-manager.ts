@@ -1,7 +1,13 @@
-import { EventType, RequestType } from '../../constants/index.ts';
-import { JSONParse } from '../../utils/misc.ts';
-import { isStringMessageEvent } from '../../utils/type-guards.ts';
-import { Socket } from '../socket/socket.ts';
+import { EventName, isStringMessageEvent, JSONParse, RequestType } from '@common';
+import { Socket } from '../socket.ts';
+import { BASE_URL } from './session-manager.constants.ts';
+import type { UserCredentials } from './session-manager.utils.ts';
+import {
+  doesRequestMatchResponse,
+  getCurrentUserFromStorage,
+  setCurrentUserToStorage,
+  UnknownDataFormatError,
+} from './session-manager.utils.ts';
 import type { LoginRequest, LogoutRequest } from './types/auth/auth.ts';
 import { isLoginResponse, isLogoutResponse } from './types/auth/type-guards.ts';
 import { isErrorResponse } from './types/error/type-guards.ts';
@@ -27,19 +33,7 @@ import type {
   UserData,
   UserStatus,
 } from './types/user/user.ts';
-import type { UserCredentials } from './utils/index.ts';
-import {
-  doesRequestMatchResposne,
-  getCurrentUserFromStorage,
-  setCurrentUserToStorage,
-  UnknownDataFormatError,
-} from './utils/index.ts';
 
-const BASE_PORT = '4000';
-const BASE_HOST = 'localhost';
-const BASE_URL = `ws://${BASE_HOST}:${BASE_PORT}`;
-
-// singleton
 export class SessionManager extends EventTarget {
   private static instance: SessionManager = new SessionManager();
 
@@ -93,14 +87,14 @@ export class SessionManager extends EventTarget {
   }
 
   public async logout(): Promise<boolean> {
-    const rquest: LogoutRequest = {
+    const request: LogoutRequest = {
       id: crypto.randomUUID(),
       type: RequestType.UserLogout,
       payload: {
         user: this.currentUser,
       },
     };
-    const response = await this.sendRequest(rquest);
+    const response = await this.sendRequest(request);
     if (!isLogoutResponse(response)) {
       throw new UnknownDataFormatError();
     }
@@ -236,8 +230,8 @@ export class SessionManager extends EventTarget {
 
   private async sendRequest(request: unknown): Promise<unknown> {
     const { socket } = this;
-    const isOpenned = await this.waitSocketOpen();
-    if (!isOpenned) {
+    const wasOpened = await this.waitSocketOpen();
+    if (!wasOpened) {
       return;
     }
     socket.send(JSON.stringify(request));
@@ -248,7 +242,7 @@ export class SessionManager extends EventTarget {
           return;
         }
         const response = JSONParse(event.data);
-        if (!doesRequestMatchResposne(request, response)) {
+        if (!doesRequestMatchResponse(request, response)) {
           return;
         }
         socket.removeListener('message', handleResponse);
@@ -270,25 +264,25 @@ export class SessionManager extends EventTarget {
 
   private addSocketMessageHandler(): void {
     this.socket.addListener('message', (event: Event) => {
-      this.dispatchEvent(new MessageEvent(EventType.SocketMessage, event));
+      this.dispatchEvent(new MessageEvent(EventName.SocketMessage, event));
     });
   }
 
   private addSocketErrorHandler(): void {
     this.socket.addListener('error', (event: Event) => {
-      this.dispatchEvent(new Event(EventType.SocketError, event));
+      this.dispatchEvent(new Event(EventName.SocketError, event));
     });
   }
 
   private addSocketCloseHandler(): void {
     this.socket.addListener('close', (event: Event) => {
-      this.dispatchEvent(new CloseEvent(EventType.SocketClose, event));
+      this.dispatchEvent(new CloseEvent(EventName.SocketClose, event));
     });
   }
 
   private addSocketOpenHandler(): void {
     this.socket.addListener('open', (event: Event) => {
-      this.dispatchEvent(new Event(EventType.SocketOpen, event));
+      this.dispatchEvent(new Event(EventName.SocketOpen, event));
     });
   }
 

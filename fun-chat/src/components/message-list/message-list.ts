@@ -1,23 +1,18 @@
-import { EventType } from '../../constants/index.ts';
-import { SessionManager } from '../../services/session-manager/session-manager.ts';
-import type {
-  UserMessageInfo,
-  UserMessageStatus,
-} from '../../services/session-manager/types/message/message.ts';
-import { isCustomEventWithTarget } from '../../utils/type-guards.ts';
-import { Element } from '../base/element.ts';
-import { div } from '../base/tags.ts';
-import { Message } from '../message/message.ts';
-import type { User } from '../user/user.ts';
-import { Scrollable } from './utils/scrollable.ts';
-
+import { EventName, isCustomEventWithTarget } from '@common';
+import type { User } from '@components';
+import { div, Element, Message } from '@components';
+import type { UserMessageInfo, UserMessageStatus } from '@services';
+import { SessionManager } from '@services';
 import styles from './message-list.module.scss';
+import { Scrollable } from './scrollable.ts';
 
 const DIVIDER_TEXT = 'new messages';
 
+type MessageId = string;
+
 export class MessageList extends Element<HTMLDivElement> {
   private sessionManager: SessionManager = SessionManager.getInstance();
-  private messagesMap: Map<string /* id */, Message> = new Map();
+  private messagesMap: Map<MessageId, Message> = new Map();
   private _currentUser: User | null = null;
   private firstUnread: Message | null = null;
   private divider: ReturnType<typeof div>;
@@ -205,7 +200,7 @@ export class MessageList extends Element<HTMLDivElement> {
     }
   };
 
-  private handleMessageRecieved = (messageInfo: UserMessageInfo): void => {
+  private handleMessageReceived = (messageInfo: UserMessageInfo): void => {
     if (messageInfo.from === this.currentUser?.login) {
       this.appendMessage(messageInfo, !this.haveUnread);
       if (!this.haveUnread) {
@@ -220,9 +215,9 @@ export class MessageList extends Element<HTMLDivElement> {
     }
     this.currentUser.onMessageReaded = this.updateMessageStatus;
     this.currentUser.onMessageEdited = this.handleMessageEdited;
-    this.currentUser.onMessageRecieved = this.handleMessageRecieved;
+    this.currentUser.onMessageReceived = this.handleMessageReceived;
     this.currentUser.onMessageDeleted = this.deleteMessageFromList;
-    this.currentUser.onMessageDeliviered = this.updateMessageStatus;
+    this.currentUser.onMessageDelivered = this.updateMessageStatus;
   }
 
   private deleteMessage(message: Message): void {
@@ -237,7 +232,7 @@ export class MessageList extends Element<HTMLDivElement> {
   }
 
   private addMessageDeleteHandler(): void {
-    this.addListener(EventType.MessageDelete, (event: Event) => {
+    this.addListener(EventName.MessageDelete, (event: Event) => {
       if (isCustomEventWithTarget<Message>(event)) {
         this.deleteMessage(event.detail.target);
       }

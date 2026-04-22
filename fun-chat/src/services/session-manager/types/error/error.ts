@@ -1,4 +1,4 @@
-import type { RequestType } from '../../../../constants/index.ts';
+import type { RequestType } from '@common';
 
 export type ErrorResponse = {
   id: string;

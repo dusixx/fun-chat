@@ -1,28 +1,14 @@
-import { EventType, Visibility } from '../../constants/index.ts';
-import { SessionManager } from '../../services/session-manager/session-manager.ts';
-import type {
-  UserMessageInfo,
-  UserMessageStatus,
-} from '../../services/session-manager/types/message/message.ts';
-import { getDateString } from '../../utils/misc.ts';
-import type { Button } from '../base/button.ts';
-import { Element } from '../base/element.ts';
-import { createView } from './utils/create-view.ts';
-
+import { EventName, getDateString, Visibility } from '@common';
+import type { Button } from '@components';
+import { Element } from '@components';
+import type { UserMessageInfo, UserMessageStatus } from '@services';
+import { SessionManager } from '@services';
+import { createView } from './create-view/create-view.ts';
+import { FROM_OWN_ALIAS, MessageStatusText } from './message.constants.ts';
 import styles from './message.module.scss';
-
-enum MessageStatusText {
-  Sent = 'sent',
-  Delivered = 'delivered',
-  Read = 'read',
-  Edited = 'edited',
-}
-
-const FROM_OWN_ALIAS = 'you';
 
 export class Message extends Element<HTMLDivElement> {
   private sessionManager = SessionManager.getInstance();
-
   private messageText: ReturnType<typeof createView>['messageText'];
   private sendingTime: ReturnType<typeof createView>['sendingTime'];
   private editedStatus: ReturnType<typeof createView>['editedStatus'];
@@ -124,13 +110,13 @@ export class Message extends Element<HTMLDivElement> {
 
   private addDeleteMouseDownHandler(): void {
     this.deleteButton.addListener('mousedown', () => {
-      this.dispatchCustom(EventType.MessageDelete);
+      this.dispatchCustom(EventName.MessageDelete);
     });
   }
 
   private addEditMouseDownHandler(): void {
     this.editButton.addListener('mousedown', () => {
-      this.dispatchCustom(EventType.MessageEdit);
+      this.dispatchCustom(EventName.MessageEdit);
     });
   }
 

@@ -1,5 +1,4 @@
-import { RequestType } from '../../../../constants/index.ts';
-import { hasOwnKeys } from '../../../../utils/type-guards.ts';
+import { hasOwnKeys, RequestType } from '@common';
 import type { ErrorResponse } from './error.ts';
 
 export const isErrorResponse = (data: unknown): data is ErrorResponse => {

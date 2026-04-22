@@ -13,7 +13,7 @@ export default tseslint.config(
   {
     // disable type-aware linting on JS files
     // https://typescript-eslint.io/troubleshooting/typed-linting/#how-do-i-disable-type-checked-linting-for-a-file
-    files: ['**/*.js', 'src/components/base/create-element.ts', 'src/backup/*.*'],
+    files: ['**/*.js', '**/*.mjs', 'src/backup/*.*'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
@@ -27,7 +27,6 @@ export default tseslint.config(
       'commitlint.config.mjs',
       'stylelint.config.mjs',
       '**/*.js',
-      'src/components/base/create-element.ts',
       'src/backup/*.*',
     ],
     languageOptions: {
@@ -71,6 +70,7 @@ export default tseslint.config(
       'unicorn/prevent-abbreviations': [
         'error',
         {
+          checkFilenames: false,
           allowList: {
             acc: true,
             env: true,

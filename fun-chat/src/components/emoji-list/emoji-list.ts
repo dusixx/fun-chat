@@ -1,9 +1,7 @@
-import { isHTMLElement } from '../../utils/type-guards.ts';
-import type { Button } from '../base/button.ts';
-import { Element } from '../base/element.ts';
-import type { div, input, textArea } from '../base/index.ts';
-import { createView } from './utils/create-view.ts';
-
+import { isHTMLElement } from '@common/index.ts';
+import type { Button, div, input, textArea } from '@components';
+import { Element } from '@components';
+import { createView } from './create-view/create-view.ts';
 import styles from './emoji-list.module.scss';
 
 const LIST_DISABLED_ATTR_NAME = 'data-disabled';

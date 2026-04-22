@@ -1,22 +1,21 @@
-import type { Button } from '../base/index.js';
-import { Element } from '../base/index.js';
-import { isHTMLElement } from './../../utils/type-guards';
-import type { div } from './../base/tags';
-import { scrollLock } from './utils/scroll-lock.js';
-
-import { KeyboardEventKey, Visibility } from '../../constants/index.js';
-import { isKeyPressed } from '../../utils/misc.js';
+import {
+  isHTMLButtonElement,
+  isHTMLElement,
+  isKeyPressed,
+  KeyboardEventKey,
+  Visibility,
+} from '@common';
+import type { Button, div } from '@components';
+import { Element, ScrollLock } from '@components';
+import { createView } from './create-view/create-view.js';
+import styles from './modal.module.scss';
 import type {
   ButtonsVisibility,
   ModalContent,
   ModalProps,
   ModalResult,
   OnCloseModalHandler,
-} from './types.js';
-import { createView } from './utils/create-view.js';
-
-import { isHTMLButtonElement } from '../../utils/type-guards.js';
-import styles from './modal.module.scss';
+} from './modal.types.js';
 
 const { body } = document;
 
@@ -163,7 +162,7 @@ export class Modal extends Element<HTMLDivElement> {
   }
 
   private appendModal(): void {
-    scrollLock.toggle(true);
+    ScrollLock.toggle(true);
     document.addEventListener('keydown', this.handleDocumentKeydown);
 
     // if current tab is not active raf will not work and modal will not be closed
@@ -177,7 +176,7 @@ export class Modal extends Element<HTMLDivElement> {
   }
 
   private removeModal(): void {
-    scrollLock.toggle(false);
+    ScrollLock.toggle(false);
     document.removeEventListener('keydown', this.handleDocumentKeydown);
     this.toggleClass(styles.active, false);
 
