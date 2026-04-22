@@ -17,7 +17,8 @@
     "lint:fix-all": "(npm run stylelint:fix) || true && npm run lint:fix",
     "prepare": "cd .. && husky ./fun-chat/.husky",
     "test": "echo 'hello' && exit 1",
-    "commit": "git-cz"
+    "commit": "git-cz",
+    "fix:deps": "rm -rf node_modules package-lock.json && npm cache clean --force && npm i"
   },
   "husky": {
     "hooks": {

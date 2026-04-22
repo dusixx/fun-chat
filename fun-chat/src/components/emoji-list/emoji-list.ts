@@ -50,8 +50,8 @@ export class EmojiList extends Element<HTMLDivElement> {
   private addListClickHandler(): void {
     this.list.addListener('click', ({ target }: Event) => {
       if (isHTMLElement(target) && target.closest(`.${styles.item}`)) {
-        this.insertEmoji(target.textContent ?? '');
-        this.onClick?.(target.textContent ?? '');
+        this.insertEmoji(target.textContent || '');
+        this.onClick?.(target.textContent || '');
       }
     });
   }

@@ -54,7 +54,7 @@ export class UserList extends Element<HTMLDivElement> {
   private updateList = (users: UserData[]): void => {
     this.usersMap.clear();
 
-    const promises = users.map((userData) => {
+    const promises = users.map(async (userData) => {
       // do not append yourself
       if (userData.login === this.sessionManager.currentUser.login) {
         return;
@@ -64,7 +64,9 @@ export class UserList extends Element<HTMLDivElement> {
       this.usersMap.set(user.login, user);
 
       // update history first and then append
-      return user.updateMessageHistory().then(() => user);
+      await user.updateMessageHistory();
+
+      return user;
     });
     void Promise.all(promises).then((items) => {
       this.removeChildren();

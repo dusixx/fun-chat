@@ -22,7 +22,7 @@ export class BaseElement<T extends HTMLElement = HTMLElement> {
   }
 
   public get text(): string {
-    return this.node.textContent ?? '';
+    return this.node.textContent || '';
   }
 
   public set text(value: string) {
