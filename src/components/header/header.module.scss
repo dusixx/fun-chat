@@ -1,0 +1,35 @@
+.header {
+  margin-bottom: 50px;
+  border-bottom: 1px solid rgb(230 230 230);
+  background-color: #fff;
+}
+
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+
+  padding: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.about-btn {
+  @extend %btn-primary;
+
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--color-btn-bg);
+
+  font-size: 12px;
+  color: var(--color-btn-bg);
+
+  background-color: transparent;
+}
+
+.logo {
+  width: 140px;
+}

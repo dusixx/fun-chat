@@ -1,0 +1,24 @@
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  justify-content: center;
+
+  border-radius: var(--border-radius);
+}
+
+$spinner-size: 20px;
+
+.status-modal-content {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+
+  img {
+    width: $spinner-size;
+    height: $spinner-size;
+  }
+}

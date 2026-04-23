@@ -1,0 +1,254 @@
+import { EventName, getRndColorMixCss, isStringMessageEvent, JSONParse, Visibility } from '@common';
+import type { span, UserList } from '@components';
+import { Element } from '@components';
+import type {
+  ExternalAuthResponse,
+  MessageActionResponse,
+  MessageSendResponse,
+  UserData,
+  UserMessageInfo,
+} from '@services';
+import {
+  isExternalAuthResponse,
+  isMessageActionResponse,
+  isMessageSendResponse,
+  SessionManager,
+} from '@services';
+import { createView } from './create-view/create-view.ts';
+import styles from './user.module.scss';
+import type {
+  OnMessageActionHandler,
+  OnMessageDeletedHandler,
+  OnMessageEditedHandler,
+  OnMessageReceivedHandler,
+} from './user.types.ts';
+
+export class User extends Element<HTMLDivElement> {
+  public onMessageDelivered: OnMessageActionHandler = null;
+  public onMessageReaded: OnMessageActionHandler = null;
+  public onMessageEdited: OnMessageEditedHandler = null;
+  public onMessageReceived: OnMessageReceivedHandler = null;
+  public onMessageDeleted: OnMessageDeletedHandler = null;
+
+  private sessionManager: SessionManager = SessionManager.getInstance();
+
+  private avatar: ReturnType<typeof span>;
+  private activityIndicator: ReturnType<typeof span>;
+  private userLogin: ReturnType<typeof span>;
+  private unreadCounter: ReturnType<typeof span>;
+  private _isLogined: boolean = false;
+  private _messageHistory: UserMessageInfo[] = [];
+  private _unreadCount: number = 0;
+  private _login: string;
+
+  constructor(
+    { login, isLogined }: UserData,
+    private _parentUserList: UserList
+  ) {
+    super({ className: styles.userWrapper });
+
+    const { avatarLoginWrapper, avatar, activityIndicator, userLogin, unreadCounter } =
+      createView();
+
+    this.avatar = avatar;
+    this.activityIndicator = activityIndicator;
+    this.userLogin = userLogin;
+    this.unreadCounter = unreadCounter;
+
+    this._login = login;
+    this.isLogined = isLogined;
+    this.userLogin.text = login;
+    this.avatar.node.style.backgroundColor = getRndColorMixCss();
+    this.avatar.text = login[0];
+
+    this.append(avatarLoginWrapper, unreadCounter);
+    this.init();
+  }
+
+  public get parentUserList(): UserList {
+    return this._parentUserList;
+  }
+
+  public get messageHistory(): UserMessageInfo[] {
+    return this._messageHistory;
+  }
+
+  public get unreadCount(): number {
+    return this._unreadCount;
+  }
+
+  public get isLogined(): boolean {
+    return this._isLogined;
+  }
+
+  public get login(): string {
+    return this._login;
+  }
+
+  public set isLogined(flag: boolean) {
+    this._isLogined = flag;
+    this.activityIndicator.node.style.display = flag ? '' : Visibility.None;
+  }
+
+  public set unreadCount(count: number) {
+    count = count >= 0 ? count : 0;
+    this._unreadCount = count;
+    this.unreadCounter.text = count === 0 ? '' : count.toString();
+  }
+
+  public set headerMode(flag: boolean) {
+    this.toggleClass(styles.headerMode, flag);
+  }
+
+  public async updateMessageHistory(): Promise<UserMessageInfo[]> {
+    return this.sessionManager
+      .getMessagesHistory(this.login)
+      .then((history) => {
+        this._messageHistory = history;
+        this.countUnreadMessages();
+        return history;
+      })
+      .catch((error: unknown) => {
+        console.debug(error);
+        return [];
+      });
+  }
+
+  public deleteMessageFromHistory = (id: string): UserMessageInfo | undefined => {
+    let deleted;
+
+    this._messageHistory = this._messageHistory.filter((messageInfo) => {
+      if (messageInfo.id === id) {
+        deleted = messageInfo;
+      }
+      return messageInfo.id !== id;
+    });
+    return deleted;
+  };
+
+  public updateMessageText = (id: string, newText: string): void => {
+    const messageInfo = this.getMessageInfoById(id);
+    if (messageInfo) {
+      messageInfo.text = newText;
+      messageInfo.status.isEdited = true;
+    }
+  };
+
+  private countUnreadMessages(): void {
+    const count = this._messageHistory.reduce((sum, messageInfo) => {
+      const isUnread = messageInfo.from === this.login && !messageInfo.status.isReaded;
+      return isUnread ? sum + 1 : sum;
+    }, 0);
+    this.unreadCount = count;
+  }
+
+  private getMessageInfoById = (id: string): UserMessageInfo | undefined => {
+    return this._messageHistory.find((messageInfo) => messageInfo.id === id);
+  };
+
+  private handleMessageDeletedAction(data: MessageActionResponse<'isDeleted'>): void {
+    const { message } = data.payload;
+    const deleted = this.deleteMessageFromHistory(message.id);
+    if (deleted) {
+      if (!deleted.status.isReaded) {
+        this.unreadCount -= 1;
+      }
+      this.onMessageDeleted?.(message.id);
+    }
+  }
+
+  private handleMessageEditedAction(data: MessageActionResponse<'isEdited'>): void {
+    const { message } = data.payload;
+    const messageInfo = this.getMessageInfoById(message.id);
+    if (messageInfo) {
+      messageInfo.status.isEdited = message.status.isEdited;
+      messageInfo.text = message.text ?? messageInfo.text;
+
+      this.onMessageEdited?.(message.id, message.text ?? messageInfo.text, message.status);
+    }
+  }
+
+  private handleMessageDeliveredAction(data: MessageActionResponse<'isDelivered'>): void {
+    const { message } = data.payload;
+    const messageInfo = this.getMessageInfoById(message.id);
+    if (messageInfo) {
+      messageInfo.status.isDelivered = message.status.isDelivered;
+
+      this.onMessageDelivered?.(message.id, message.status);
+    }
+  }
+
+  private handleMessageReadedAction(data: MessageActionResponse<'isReaded'>): void {
+    const { message } = data.payload;
+    const messageInfo = this.getMessageInfoById(message.id);
+    if (messageInfo) {
+      messageInfo.status.isReaded = message.status.isReaded;
+
+      this.onMessageReaded?.(message.id, message.status);
+    }
+  }
+
+  private handleMessageReceive(data: MessageSendResponse): void {
+    const { message } = data.payload;
+    if (message.from !== this.login || message.to !== this.sessionManager.currentUser.login) {
+      return;
+    }
+    this._messageHistory.push(message);
+    if (this.parentUserList.currentUser !== this || this.unreadCount > 0) {
+      this.unreadCount += 1;
+    }
+    this.onMessageReceived?.(message);
+  }
+
+  private handleUserExternalAuth(data: ExternalAuthResponse): void {
+    const { user } = data.payload;
+    if (user.login === this.login) {
+      this.isLogined = user.isLogined;
+      this.dispatchCustom(EventName.ExternalAuth);
+    }
+  }
+
+  private addSocketMessageHandler(): void {
+    this.sessionManager.addEventListener(EventName.SocketMessage, (event: Event) => {
+      if (!isStringMessageEvent(event)) {
+        return;
+      }
+      const data = JSONParse(event.data);
+
+      if (isMessageActionResponse(data, 'isDeleted')) {
+        this.handleMessageDeletedAction(data);
+        return;
+      }
+      if (isMessageActionResponse(data, 'isDelivered')) {
+        this.handleMessageDeliveredAction(data);
+        return;
+      }
+      if (isMessageActionResponse(data, 'isEdited')) {
+        this.handleMessageEditedAction(data);
+        return;
+      }
+      if (isMessageActionResponse(data, 'isReaded')) {
+        this.handleMessageReadedAction(data);
+        return;
+      }
+      if (isMessageSendResponse(data)) {
+        this.handleMessageReceive(data);
+        return;
+      }
+      if (isExternalAuthResponse(data)) {
+        this.handleUserExternalAuth(data);
+      }
+    });
+  }
+
+  private addMouseClickHandler(): void {
+    this.addListener('click', () => {
+      this.dispatch(EventName.ClickOnUser);
+    });
+  }
+
+  private init(): void {
+    this.addMouseClickHandler();
+    this.addSocketMessageHandler();
+  }
+}

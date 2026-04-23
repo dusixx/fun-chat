@@ -1,0 +1,9 @@
+export const GH_HOME_HREF = 'https://github.com/dusixx';
+export const RSS_JS_COURSE_HREF = 'https://rs.school/courses/javascript';
+export const LINK_REL = 'noopener noreferrer nofollow';
+export const GH_LOGO_PATH = './gh.png';
+export const RSS_LOGO_PATH = './rss.svg';
+export const COPYRIGHT_TEXT = '©2025 Fun Chat';
+export const RSS_LOGO_ALT = 'rs school logo';
+export const GH_LOGO_ALT = 'github logo';
+export const LINK_TARGET = '_blank';

@@ -1,0 +1,15 @@
+export enum RequestType {
+  UserLogin = 'USER_LOGIN',
+  UserLogout = 'USER_LOGOUT',
+  UserActive = 'USER_ACTIVE',
+  UserInactive = 'USER_INACTIVE',
+  MessageFromUser = 'MSG_FROM_USER',
+  MessageSend = 'MSG_SEND',
+  MessageRead = 'MSG_READ',
+  MessageDelete = 'MSG_DELETE',
+  MessageEdit = 'MSG_EDIT',
+  UserExternalLogin = 'USER_EXTERNAL_LOGIN',
+  UserExternalLogout = 'USER_EXTERNAL_LOGOUT',
+  MessageDelivered = 'MSG_DELIVER',
+  Error = 'ERROR',
+}

@@ -1,0 +1,182 @@
+$padding: 12px;
+$input-height: 40px;
+$header-height: 35px;
+
+.wrapper {
+  @extend %wrapper;
+
+  display: flex;
+  width: 100%;
+}
+
+.inner-wrapper {
+  display: flex;
+  gap: $padding;
+
+  width: 100%;
+  min-width: 380px;
+  height: 50vh;
+  min-height: 450px;
+  padding: $padding * 2;
+  border-radius: var(--border-radius);
+
+  background-color: white;
+
+  @media (width <= 400px) {
+    padding: $padding;
+  }
+}
+
+.left-side {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  width: 35%;
+}
+
+.right-side {
+  display: flex;
+  flex-direction: column;
+  gap: $padding;
+  width: 65%;
+}
+
+.filter-input-wrapper,
+.message-input-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.filter-input-wrapper {
+  height: $header-height;
+}
+
+.message-input-wrapper {
+  min-height: $input-height;
+}
+
+.filter-input,
+.message-input {
+  @extend %text-input;
+
+  width: 100%;
+  border: unset;
+  font-size: 12px;
+
+  &::placeholder {
+    font-size: 12px;
+  }
+}
+
+.clear-filter {
+  @extend %btn-primary;
+
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+
+  aspect-ratio: 1;
+  height: 100%;
+  padding: 0;
+
+  font-size: 12px;
+  color: rgb(189 189 189);
+
+  background-color: transparent;
+
+  @include main-transition('color');
+
+  &:hover,
+  :focus-visible {
+    color: gray;
+  }
+}
+
+.filter-input:placeholder-shown ~ .clear-filter {
+  display: none;
+}
+
+.message-input {
+  resize: none;
+
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+
+  height: $input-height * 1.2;
+  padding-right: 40px;
+
+  font-size: 13px;
+}
+
+.message-input:focus,
+.message-input:focus-visible,
+.message-input:not(:placeholder-shown) {
+  height: $input-height * 1.6;
+}
+
+.send-message {
+  @extend %btn-primary;
+
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+
+  aspect-ratio: 1;
+  height: 30px;
+  padding: 0;
+
+  background-color: transparent;
+}
+
+.emoji-list-position {
+  position: absolute;
+  top: 50%;
+  right: 50px;
+  transform: translateY(-50%);
+}
+
+.logout {
+  @extend %btn-primary;
+
+  padding: 8px;
+}
+
+.icon-logout {
+  aspect-ratio: 1;
+  width: 15px;
+  fill: white;
+}
+
+.icon-send {
+  aspect-ratio: 1;
+  width: 25px;
+  fill: var(--color-btn-bg);
+}
+
+.header {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+
+  height: $header-height;
+
+  font-size: 13px;
+}
+
+.header-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.header-current,
+.header-own {
+  overflow: hidden;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,58 @@
+body {
+  overflow-y: scroll;
+
+  height: 100vh;
+  margin: 0;
+
+  font-family: Comfortaa, sans-serif;
+  color: var(--color-text);
+
+  background-color: var(--color-bg);
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+input[type='number'] {
+  appearance: textfield;
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+:root {
+  --color-text: rgb(53 53 53);
+  --color-bg: rgb(238 238 238);
+  --color-bg-sec: rgb(215 215 215);
+  --color-bg-sec-60: rgb(238 238 238 / 80%);
+  --color-modal-bg: rgb(246 246 246);
+  --color-accent: #eb004a;
+  --color-accent-20: rgb(206 20 104 / 20%);
+  --color-invalid-bg: rgb(255 243 248);
+  --color-backdrop-bg: rgb(120 120 120 / 80%);
+  --color-btn-bg: #2c8efe;
+  --color-btn-bg-sec: #59ac00;
+  --color-btn: white;
+  --color-border: rgb(221 221 221);
+  --color-border-active: rgb(78 158 255);
+  --color-picked-option-bg: #e6f9d3;
+  --box-shadow: 0 2px 2px 2px rgb(180 180 180);
+  --border-radius: 6px;
+  --border-radius-sm: 2px;
+  --max-width: 1280px;
+  --wrapper-max-width: 1024px;
+  --wrapper-min-width: 380px;
+  --backdrop-zindex: 1000;
+  --empty-message-list-text: 'pick someone to start a conversation';
+  --empty-user-list-text: 'there is nobody here yet';
+}
